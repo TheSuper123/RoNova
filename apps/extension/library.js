@@ -1,3 +1,4 @@
+import { parseLibraryBackup } from './library-backup.js';
 import { initPlanner } from './planner-ui.js';
 import { downloadJson, initSettings } from './settings-ui.js';
 import { initDiscover } from './discover-ui.js';
@@ -142,6 +143,25 @@ document.querySelector('#export').addEventListener('click', async () => {
   } catch {
     status.textContent = 'The library could not be exported.';
   }
+});
+document.querySelector('#import-library').addEventListener('change', async (event) => {
+  const input = event.currentTarget;
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 2_500_000) throw new Error('Library backup is too large.');
+    const restored = parseLibraryBackup(await file.text());
+    if (!confirm(`Replace this library with ${restored.length} saved games?`)) return;
+    if (await update(() => restored, 'Library restored.')) resetForm();
+  } catch (error) {
+    status.textContent = error.message || 'The library could not be restored.';
+  } finally {
+    input.value = '';
+  }
+});
+document.querySelector('#clear-library').addEventListener('click', async () => {
+  if (!confirm('Remove all games in this browser library?')) return;
+  if (await update(() => [], 'Library cleared.')) resetForm();
 });
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local' || !changes[key]) return;

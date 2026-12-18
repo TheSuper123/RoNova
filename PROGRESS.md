@@ -57,3 +57,8 @@
 
 - Lokalny timer z pauzą, celem i zapisaniem w dzienniku oraz ręczne wpisy bez deklarowanego czasu gry. Po ponownym otwarciu liczy z zapisanych znaczników czasu. Osiągnięcie celu zgłaszane jest w otwartym panelu.
 - Przeszło piętnaście testów, build WXT i kontrola paczki. Systemowe powiadomienia i przypomnienia na konkretne daty pozostają w backlogu.
+
+## Kopie biblioteki
+
+- Zweryfikowany import kopii v1 odtwarza starsze i obecne wpisy Passport. Nieprawidłowe linki lub duplikaty odrzucają całą kopię przed zapisem. Przywracanie oraz wyczyszczenie biblioteki wymagają świadomego potwierdzenia w interfejsie.
+- Siedemnaście testów, pakowanie WXT i kontrola manifestu przeszły.

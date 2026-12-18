@@ -133,7 +133,11 @@
         <button type="submit">Check address</button>
       </form>
       <p id="link-result" role="status"></p>
-      <button id="export" class="secondary" type="button">Export library</button>
+      <div class="actions">
+        <button id="export" class="secondary" type="button">Export library</button>
+        <button id="clear-library" class="secondary" type="button">Clear library</button>
+      </div>
+      <label>Restore library from backup <input type="file" id="import-library" accept=".json,application/json"></label>
     </section>
     <p id="status" role="status" aria-live="polite"></p>
   </main>
