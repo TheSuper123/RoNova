@@ -19,3 +19,13 @@ export function marketSummary(items, budget) {
   const subtotal = known.reduce((amount, item) => amount + item.price, 0);
   return { subtotal, missing: items.length - known.length, remaining: budget === null ? null : budget - subtotal };
 }
+
+export function orderMarket(items, order) {
+  if (order !== 'ascending' && order !== 'descending') return items;
+  const direction = order === 'ascending' ? 1 : -1;
+  return [...items].sort((a, b) => {
+    if (a.price === null) return b.price === null ? 0 : 1;
+    if (b.price === null) return -1;
+    return direction * (a.price - b.price);
+  });
+}

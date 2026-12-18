@@ -57,6 +57,16 @@ try {
   await page.getByRole('button', { name: 'Finish and log' }).click();
   await page.getByRole('listitem').filter({ hasText: 'Test session' }).waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await page.getByRole('link', { name: 'Market planner' }).click();
+  await page.getByLabel('Item', { exact: true }).fill('Sample item');
+  await page.getByLabel('Price (Robux)').fill('75');
+  await page.getByRole('button', { name: 'Add to planner' }).click();
+  await page.getByRole('button', { name: 'Edit item' }).click();
+  await page.getByLabel('Price (Robux)').fill('50');
+  await page.getByRole('button', { name: 'Update item' }).click();
+  await page.getByText('Known prices: 50 Robux').waitFor();
+  await page.getByRole('button', { name: 'Set a reminder' }).click();
+  assert.equal(await page.getByLabel('Reminder name').inputValue(), 'Check price: Sample item');
   await page.getByRole('link', { name: 'Help & shortcuts' }).click();
   await page.getByLabel('Shortcut label').fill('Example notes');
   await page.getByLabel('HTTPS address').fill('https://example.com/notes');

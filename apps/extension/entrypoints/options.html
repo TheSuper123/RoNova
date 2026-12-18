@@ -207,9 +207,14 @@
           <label>Official item link <input name="url" type="url" maxlength="2048"></label>
           <label>Price (Robux) <input name="price" inputmode="numeric" maxlength="8"></label>
         </div>
-        <button type="submit">Add to planner</button>
+        <div class="actions">
+          <button type="submit">Add to planner</button>
+          <button id="market-cancel" class="secondary" type="button" hidden>Cancel edit</button>
+        </div>
       </form>
       <p id="market-status" role="status"></p>
+      <label>Sort prices <select id="market-order"><option value="original">As added</option>
+        <option value="ascending">Lowest first</option><option value="descending">Highest first</option></select></label>
       <ul id="market-items"></ul>
     </section>
     <section id="appearance" data-workspace-page="appearance" aria-labelledby="appearance-title">

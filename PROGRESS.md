@@ -191,3 +191,8 @@
 
 - W bibliotece webowej można zapisać zestaw zapytania, kolekcji, trybu i uwzględniania archiwum jako nazwany filtr. Zestawy podlegają walidacji serwera i są przenoszone z rewizją workspace. Użytkownik może je ponownie zastosować lub usunąć.
 - Przeszły 44 testy, build panelu i scenariusz Chromium zapisujący oraz ponownie stosujący filtr.
+
+## Edycja Market planner
+
+- Wpisy rynku można aktualizować i sortować według ceny. Nieznane ceny pozostają po znanych. Skrót z wpisu wstępnie wypełnia ręczne przypomnienie i zostawia wybór terminu użytkownikowi. Nie pobiera cen ani nie wysyła ich do Roblox.
+- Przeszło 45 testów oraz scenariusz Chromium zmieniający cenę i otwierający ręczne przypomnienie.

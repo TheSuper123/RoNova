@@ -15,3 +15,11 @@ test('Market links can only open the official item page without query data', () 
   assert.throws(() => normalizeItemLink('https://example.com/catalog/129'));
   assert.throws(() => normalizeItemLink('https://roblox.com@other.example/catalog/129'));
 });
+
+test('market sorting compares known prices without presenting missing prices as cheap', async () => {
+  const { orderMarket } = await import('../apps/extension/market.js');
+  const values = [{ price: null }, { price: 99 }, { price: 0 }];
+  assert.deepEqual(orderMarket(values, 'ascending').map(({ price }) => price), [0, 99, null]);
+  assert.deepEqual(orderMarket(values, 'descending').map(({ price }) => price), [99, 0, null]);
+  assert.equal(orderMarket(values, 'original'), values);
+});
