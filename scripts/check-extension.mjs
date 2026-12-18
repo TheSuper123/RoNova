@@ -9,6 +9,11 @@ assert.deepEqual(manifest.optional_permissions, ['notifications']);
 assert.ok(manifest.background.service_worker);
 assert.equal(manifest.host_permissions, undefined);
 assert.equal(manifest.content_scripts, undefined);
+const configuredOrigin = process.env.VITE_RONOVA_SYNC_ORIGIN;
+if (configuredOrigin) {
+  const url = new URL(configuredOrigin);
+  assert.deepEqual(manifest.optional_host_permissions, [url.protocol + '//' + url.hostname + '/*']);
+} else assert.equal(manifest.optional_host_permissions, undefined);
 assert.equal(manifest.content_security_policy.extension_pages, "script-src 'self'; object-src 'none';");
 for (const path of [manifest.action.default_popup, manifest.options_ui.page]) {
   const page = await readFile(new URL(path, directory), 'utf8');

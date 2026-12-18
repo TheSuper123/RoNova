@@ -9,7 +9,7 @@ import { SimulatedPatronite } from '../apps/api/patronite.ts';
 test('PostgreSQL migrations, RLS, sessions and workspace lifecycle work as the runtime role', async () => {
   const local = new PGlite();
   try {
-    for (const migration of ['001_workspace.sql', '002_runtime_role.sql', '003_revision_limits.sql', '004_identity_exchanges.sql']) {
+    for (const migration of ['001_workspace.sql', '002_runtime_role.sql', '003_revision_limits.sql', '004_identity_exchanges.sql', '005_workspace_sessions.sql']) {
       const file = new URL('../apps/api/migrations/' + migration, import.meta.url);
       await local.exec(await readFile(file, 'utf8'));
     }
@@ -40,6 +40,13 @@ test('PostgreSQL migrations, RLS, sessions and workspace lifecycle work as the r
     await assert.rejects(service.link('bob', adapter.issueLink('bob', 'patron')), { status: 409 });
     await service.sync('alice', 0, { notes: 'private' });
     await assert.rejects(service.sync('alice', 0, { notes: 'stale' }), { status: 409 });
+    const workspaceToken = 'Bearer ' + await service.provisionWorkspaceSession('alice');
+    await assert.rejects(service.authenticate(workspaceToken), { status: 401 });
+    assert.equal(await service.authenticate(workspaceToken, 'workspace'), 'alice');
+    await service.syncLibrary('alice', 1, []);
+    assert.deepEqual((await service.currentWorkspace('alice')).data, { notes: 'private', games: [] });
+    await service.revokeWorkspaceSessions('alice');
+    await assert.rejects(service.authenticate(workspaceToken, 'workspace'), { status: 401 });
     assert.equal((await service.currentWorkspace('alice')).data.notes, 'private');
     assert.deepEqual((await service.export('bob')).revisions, []);
     assert.deepEqual((await local.query('SELECT * FROM ronova.revisions')).rows, []);
@@ -56,7 +63,7 @@ test('PostgreSQL migrations, RLS, sessions and workspace lifecycle work as the r
       payments: [{ ...payment, state: 'refunded' }] });
     assert.deepEqual(await service.reconcile(), { checked: 1, failed: 0 });
     await assert.rejects(service.currentWorkspace('alice'), { status: 403 });
-    assert.equal((await service.export('alice')).revisions.length, 1);
+    assert.equal((await service.export('alice')).revisions.length, 2);
     await service.delete('alice');
     await assert.rejects(service.authenticate(bearer), { status: 401 });
   } finally {

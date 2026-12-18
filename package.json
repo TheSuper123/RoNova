@@ -20,7 +20,8 @@
     "test:browser": "node scripts/web-browser.mjs",
     "test:extension-ui": "node scripts/extension-panel-browser.mjs",
     "start:api": "node apps/api/local-production.ts",
-    "test:oidc": "node scripts/oidc-browser.mjs"
+    "test:oidc": "node scripts/oidc-browser.mjs",
+    "test:extension-sync": "node scripts/extension-sync-browser.mjs"
   },
   "dependencies": {
     "next": "16.5.3",

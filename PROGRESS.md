@@ -119,3 +119,9 @@
 - OIDC Authorization Code z PKCE, parametrami state i nonce oraz weryfikacją podpisu ID tokenu. Panel przekazuje backendowi krótkotrwałe podpisane potwierdzenie. PostgreSQL rejestruje jego jednokrotne użycie w tej samej transakcji co wystawienie sesji. Zwykłe wylogowanie unieważnia wybraną sesję.
 - Przeszło 31 testów, typy API, build Next.js, test HTTP, Chromium oraz lokalny test OIDC z TLS, odrzuceniem zmienionego state i ważnością ciasteczka. Osobna próba przez TCP z PostgreSQL 17 potwierdziła migracje, RLS, odrzucenie ponownego użycia potwierdzenia, konflikt równoległych zapisów i unieważnienie sesji.
 - Nie wykonano integracji z rzeczywistym dostawcą tożsamości i nie uruchomiono konfiguracji publicznej. Brak oficjalnego kontraktu Patronite nadal blokuje płatności.
+
+## Synchronizacja rozszerzenia
+
+- Dodano limitowane połączenia urządzeń oraz synchronizację biblioteki po świadomym włączeniu. Token z odrębnym zakresem nie otwiera operacji konta i nie może czytać ani pisać prywatnych notatek i szablonów workspace poza danymi gier. Użycie tokenu i zapis ponownie sprawdzają Pro, a web może unieważnić połączenia.
+- Rozszerzenie odkłada zapis po zmianach, sprawdza aktualizacje w tle i lokalnie zachowuje pracę przy braku sieci. Konflikty wymagają wyboru kopii. Build domyślny bez hosta, build synchronizacji z jednym opcjonalnym hostem i osobnym sprawdzaniem originu.
+- Przeszły 33 testy, typy API i rozszerzenia, build Next.js i WXT, kontrola manifestu sync oraz Playwright dla parowania, wysyłania, sytuacji konfliktu, pobrania i unieważnienia. Faktyczna praca service workera i uprawnienia sieciowe czekają na środowisko pozwalające zainstalować MV3.

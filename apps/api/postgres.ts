@@ -23,11 +23,12 @@ export class PostgresRoNova {
     this.tier = options.tier;
   }
 
-  async authenticate(header: string | undefined) {
+  async authenticate(header: string | undefined, scope: 'account' | 'workspace' = 'account') {
     const match = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(header ?? '');
     if (!match) throw new RequestError(401, 'Authentication required');
     const { rows } = await this.database.query<{ id: string | null }>(
-      'SELECT ronova.authenticate_session($1) AS id', [digest(match[1])],
+      scope === 'workspace' ? 'SELECT ronova.authenticate_workspace_session($1) AS id'
+        : 'SELECT ronova.authenticate_session($1) AS id', [digest(match[1])],
     );
     if (!rows[0]?.id) throw new RequestError(401, 'Authentication required');
     return rows[0].id;
@@ -55,6 +56,20 @@ export class PostgresRoNova {
     const token = header!.slice('Bearer '.length);
     await this.asAccount(account, async (db) => {
       await db.query('DELETE FROM ronova.sessions WHERE account_id = $1 AND digest = $2', [account, digest(token)]);
+    });
+  }
+
+  provisionWorkspaceSession(account: string) {
+    return this.asAccount(account, async (db) => {
+      await db.query('SELECT id FROM ronova.accounts WHERE id = $1 FOR UPDATE', [account]);
+      await this.requirePro(db, account);
+      const { rows } = await db.query<{ count: string }>(`SELECT count(*) AS count FROM ronova.sessions
+        WHERE account_id = $1 AND scope = 'workspace' AND expires_at > statement_timestamp()`, [account]);
+      if (Number(rows[0]?.count ?? 0) >= 5) throw new RequestError(409, 'Workspace connection limit reached');
+      const token = randomBytes(32).toString('base64url');
+      await db.query(`INSERT INTO ronova.sessions(digest, account_id, expires_at, scope)
+        VALUES ($1, $2, statement_timestamp() + interval '30 days', 'workspace')`, [digest(token), account]);
+      return token;
     });
   }
 
@@ -155,7 +170,7 @@ export class PostgresRoNova {
     });
   }
 
-  private async save(db: Client, account: string, baseVersion: number, data: Workspace) {
+  private async save(db: Client, account: string, baseVersion: number, data: Workspace, libraryOnly = false) {
     // All writes for a workspace take the same row lock before rechecking the version.
     await db.query('SELECT id FROM ronova.accounts WHERE id = $1 FOR UPDATE', [account]);
     await this.requirePro(db, account);
@@ -163,6 +178,12 @@ export class PostgresRoNova {
       'SELECT max(version) AS version FROM ronova.revisions WHERE account_id = $1', [account],
     );
     if (Number(rows[0]?.version ?? 0) !== baseVersion) throw new RequestError(409, 'Workspace is out of date');
+    if (libraryOnly) {
+      const current = await db.query<{ data: Workspace }>(
+        'SELECT data FROM ronova.revisions WHERE account_id = $1 AND version = $2', [account, baseVersion],
+      );
+      data = { ...(current.rows[0]?.data ?? { notes: '' }), games: data.games ?? [] };
+    }
     const version = baseVersion + 1;
     const counts = await db.query<{ count: string }>(`SELECT count(*) AS count FROM ronova.revisions
       WHERE account_id = $1 AND created_at > statement_timestamp() - $2 * interval '1 millisecond'`,
@@ -180,6 +201,10 @@ export class PostgresRoNova {
     return this.asAccount(account, (db) => this.save(db, account, baseVersion, data));
   }
 
+  syncLibrary(account: string, baseVersion: number, games: NonNullable<Workspace['games']>) {
+    return this.asAccount(account, (db) => this.save(db, account, baseVersion, { notes: '', games }, true));
+  }
+
   restore(account: string, version: number, baseVersion: number) {
     return this.asAccount(account, async (db) => {
       await this.requirePro(db, account);
@@ -195,6 +220,12 @@ export class PostgresRoNova {
     return this.asAccount(account, async (db) => ({
       entitlements: await this.readEntitlements(db, account), revisions: await this.revisions(db, account),
     }));
+  }
+
+  async revokeWorkspaceSessions(account: string) {
+    await this.asAccount(account, async (db) => {
+      await db.query("DELETE FROM ronova.sessions WHERE account_id = $1 AND scope = 'workspace'", [account]);
+    });
   }
 
   async revokeSessions(account: string) {

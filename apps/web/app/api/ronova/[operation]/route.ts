@@ -12,6 +12,8 @@ const operations = {
   export: ['POST', 'account/export'],
   delete: ['DELETE', 'account'],
   revoke: ['POST', 'account/revoke-sessions'],
+  pair: ['POST', 'account/pair-workspace'],
+  revokeSync: ['POST', 'account/revoke-workspace-sessions'],
 } as const;
 
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };

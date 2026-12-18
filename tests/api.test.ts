@@ -169,3 +169,29 @@ test('workspace blocks excess writes and retains only the newest 50 revisions', 
   assert.equal(api.history('alice').at(-1)?.version, 3);
   assert.throws(() => api.restore('alice', 1, 52), { status: 404 });
 });
+
+test('workspace credentials only synchronize games and each device can use its own token', async (t) => {
+  const { adapter, publish, request, other } = await fixture(t);
+  publish(1, [firstPayment]);
+  await request('/billing/link', 'POST', { code: adapter.issueLink('alice', 'patron') });
+  assert.equal((await request('/account/pair-workspace', 'POST', undefined, other)).status, 403);
+  const { data: a } = await request('/account/pair-workspace', 'POST');
+  const { data: b } = await request('/account/pair-workspace', 'POST');
+  assert.match(a.token, /^[A-Za-z0-9_-]{43}$/);
+  assert.notEqual(a.token, b.token);
+  assert.equal((await request('/account/export', 'POST', undefined, a.token)).status, 401);
+  assert.equal((await request('/sync/library')).status, 401);
+  const updates = { notes: 'untouched', templates: [{ id: 'one', title: 'Private template', body: 'Private text' }] };
+  await request('/workspace/sync', 'POST', { baseVersion: 0, data: updates });
+  assert.deepEqual((await request('/sync/library', 'GET', undefined, a.token)).data, { version: 1, games: [] });
+  const games = [{ id: 'puzzle', url: 'https://www.roblox.com/games/123', title: 'Puzzle', tags: [],
+    collection: '', note: 'local note' }];
+  const payload = { baseVersion: 1, games, notes: 'attempted override', templates: [] };
+  assert.deepEqual((await request('/sync/library', 'POST', payload, a.token)).data, { version: 2, games });
+  assert.equal((await request('/sync/library', 'POST', payload, b.token)).status, 409);
+  assert.deepEqual((await request('/sync/library', 'GET', undefined, b.token)).data, { version: 2, games });
+  assert.deepEqual((await request('/workspace')).data.data, { ...updates, games });
+  await request('/account/revoke-workspace-sessions', 'POST');
+  assert.equal((await request('/sync/library', 'GET', undefined, b.token)).status, 401);
+  assert.equal((await request('/workspace')).status, 200);
+});

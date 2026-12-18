@@ -54,9 +54,30 @@ export function createApi(service: RoNova | PostgresRoNova, identity?: {
         const token = await identity.issue(verified);
         return response.end(JSON.stringify({ token }));
       }
+      if (route === 'GET /v1/sync/library' || route === 'POST /v1/sync/library') {
+        const account = await service.authenticate(request.headers.authorization, 'workspace');
+        if (route.startsWith('GET')) {
+          const snapshot = await service.currentWorkspace(account);
+          return response.end(JSON.stringify({ version: snapshot.version, games: snapshot.data.games ?? [] }));
+        }
+        const { baseVersion, games } = await readObject(request, 262_144);
+        if (!revisionNumber(baseVersion) || games === undefined) throw new RequestError(400, 'Invalid sync request');
+        let data;
+        try { data = parseWorkspace({ notes: '', games }); }
+        catch { throw new RequestError(400, 'Invalid library data'); }
+        const snapshot = await service.syncLibrary(account, baseVersion, data.games!);
+        return response.end(JSON.stringify({ version: snapshot.version, games: snapshot.data.games ?? [] }));
+      }
       const account = await service.authenticate(request.headers.authorization);
       let result: unknown;
       switch (route) {
+        case 'POST /v1/account/pair-workspace':
+          result = { token: await service.provisionWorkspaceSession(account) };
+          break;
+        case 'POST /v1/account/revoke-workspace-sessions':
+          await service.revokeWorkspaceSessions(account);
+          response.statusCode = 204;
+          return response.end();
         case 'GET /v1/me/entitlements':
           result = await service.entitlements(account);
           break;

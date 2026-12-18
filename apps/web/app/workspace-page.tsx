@@ -27,6 +27,7 @@ export default function WorkspacePage({ mode, signInFailed }: { mode: "demo" | "
   const [message, setMessage] = useState(signInFailed ? 'Sign-in did not complete.' : '');
   const [token, setToken] = useState('');
   const [code, setCode] = useState('');
+  const [syncToken, setSyncToken] = useState('');
 
   function show(revision: Revision) {
     setCurrent(revision);
@@ -78,6 +79,7 @@ export default function WorkspacePage({ mode, signInFailed }: { mode: "demo" | "
     show({ version: 0, data: { notes: '' } });
     setHistory([]);
     setCode('');
+    setSyncToken('');
   }
 
   function link(event: FormEvent) {
@@ -174,6 +176,21 @@ export default function WorkspacePage({ mode, signInFailed }: { mode: "demo" | "
               void perform(async () => { await request('delete', 'DELETE'); clearSession(); });
             }}>Delete account</button>
           </div>
+          {plan.pro && <><h3>Extension connections</h3>
+            <p>Create a 30-day token with access to the synced library for a single browser installation.</p>
+            <div className="actions">
+              <button className="secondary" disabled={busy} onClick={() => void perform(async () => {
+                const { token } = await request<{ token: string }>('pair', 'POST');
+                setSyncToken(token);
+              })}>Create sync token</button>
+              <button className="secondary" disabled={busy} onClick={() => void perform(async () => {
+                await request('revokeSync', 'POST');
+                setSyncToken('');
+                setMessage('Extension connections revoked.');
+              })}>Revoke extension connections</button>
+            </div>
+            {syncToken && <label>Sync token<input readOnly value={syncToken}
+              onFocus={(event) => event.target.select()} autoComplete="off" /></label>}</>}
         </section>
         {plan.pro && <section className="panel" id="history">
           <h2>Revision history</h2>

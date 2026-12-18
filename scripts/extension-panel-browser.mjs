@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { resolve, extname, sep } from 'node:path';
 import { chromium } from 'playwright-core';
+import { mockExtensionStorage } from './extension-storage-mock.mjs';
 
 const directory = resolve('apps/extension/.output/chrome-mv3');
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
@@ -26,35 +27,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error));
-  await page.addInitScript(() => {
-    // The managed Chromium cannot install unpacked extensions. Only the options UI
-    // uses this localStorage-backed mock; it does not exercise real extension APIs.
-    const listeners = new Set();
-    function change(next) {
-      const updates = {};
-      for (const [key, newValue] of Object.entries(next)) {
-        const oldValue = JSON.parse(localStorage.getItem(key) ?? 'null');
-        if (newValue === undefined) localStorage.removeItem(key);
-        else localStorage.setItem(key, JSON.stringify(newValue));
-        updates[key] = { oldValue, newValue };
-      }
-      for (const listener of listeners) listener(updates, 'local');
-    }
-    Object.assign(window.chrome, {
-      storage: {
-        local: {
-          get: async (key) => ({ [key]: JSON.parse(localStorage.getItem(key) ?? 'null') }),
-          set: async (values) => change(values),
-          remove: async (key) => change({ [key]: undefined }),
-        },
-        onChanged: { addListener: (listener) => listeners.add(listener) },
-      },
-      permissions: {
-        getAll: async () => ({ permissions: ['storage', 'alarms'], origins: [] }),
-        contains: async () => false,
-      },
-    });
-  });
+  await mockExtensionStorage(page);
   const base = `http://127.0.0.1:${server.address().port}`;
   await page.goto(base + '/options.html');
   await page.getByRole('heading', { name: 'Library', exact: true }).waitFor();

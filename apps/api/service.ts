@@ -52,23 +52,27 @@ export class RoNova {
       this.db.exec('ALTER TABLE revisions ADD COLUMN created_at INTEGER NOT NULL DEFAULT 0');
     }
     this.db.exec('CREATE INDEX IF NOT EXISTS revisions_account_time ON revisions(account_id, created_at)');
+    const sessionColumns = this.db.prepare('PRAGMA table_info(sessions)').all();
+    if (!sessionColumns.some(({ name }) => name === 'scope')) {
+      this.db.exec("ALTER TABLE sessions ADD COLUMN scope TEXT NOT NULL DEFAULT 'account' CHECK (scope IN ('account', 'workspace'))");
+    }
   }
 
   // Local demo and tests provision sessions directly. No public token issuer exists.
   provisionSession(accountId: string) {
     const token = randomBytes(32).toString('base64url');
     this.db.prepare('INSERT OR IGNORE INTO accounts VALUES (?)').run(accountId);
-    this.db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(
+    this.db.prepare('INSERT INTO sessions(digest, account_id, expires_at) VALUES (?, ?, ?)').run(
       digest(token), accountId, this.now() + 3_600_000,
     );
     return token;
   }
 
-  authenticate(header: string | undefined) {
+  authenticate(header: string | undefined, scope: 'account' | 'workspace' = 'account') {
     const match = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(header ?? '');
     const session = match && this.db.prepare(
-      'SELECT account_id FROM sessions WHERE digest = ? AND expires_at > ?',
-    ).get(digest(match[1]), this.now());
+      'SELECT account_id FROM sessions WHERE digest = ? AND expires_at > ? AND scope = ?',
+    ).get(digest(match[1]), this.now(), scope);
     if (!session) throw new RequestError(401, 'Authentication required');
     return String(session.account_id);
   }
@@ -76,6 +80,24 @@ export class RoNova {
   private async readPatronage(patronId: string) {
     const snapshot = await this.adapter.readPatronage(patronId);
     return validatePatronage(snapshot, patronId, this.profile);
+  }
+
+  provisionWorkspaceSession(accountId: string) {
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      this.requirePro(accountId);
+      const live = this.db.prepare(`SELECT count(*) AS count FROM sessions
+        WHERE account_id = ? AND scope = 'workspace' AND expires_at > ?`).get(accountId, this.now());
+      if (Number(live?.count ?? 0) >= 5) throw new RequestError(409, 'Workspace connection limit reached');
+      const token = randomBytes(32).toString('base64url');
+      this.db.prepare("INSERT INTO sessions(digest, account_id, expires_at, scope) VALUES (?, ?, ?, 'workspace')")
+        .run(digest(token), accountId, this.now() + 30 * 86_400_000);
+      this.db.exec('COMMIT');
+      return token;
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
   }
 
   async link(accountId: string, code: string) {
@@ -157,11 +179,19 @@ export class RoNova {
       .run(accountId, digest(header!.slice('Bearer '.length)));
   }
 
+  revokeWorkspaceSessions(accountId: string) {
+    this.db.prepare("DELETE FROM sessions WHERE account_id = ? AND scope = 'workspace'").run(accountId);
+  }
+
   revokeSessions(accountId: string) {
     this.db.prepare('DELETE FROM sessions WHERE account_id = ?').run(accountId);
   }
 
-  sync(accountId: string, baseVersion: number, data: Workspace) {
+  syncLibrary(accountId: string, baseVersion: number, games: NonNullable<Workspace['games']>) {
+    return this.sync(accountId, baseVersion, { notes: '', games }, true);
+  }
+
+  sync(accountId: string, baseVersion: number, data: Workspace, libraryOnly = false) {
     this.db.exec('BEGIN IMMEDIATE');
     try {
       this.requirePro(accountId);
@@ -172,6 +202,12 @@ export class RoNova {
       const writes = this.db.prepare('SELECT count(*) AS count FROM revisions WHERE account_id = ? AND created_at > 0 AND created_at > ?')
         .get(accountId, now - workspaceLimits.windowMs);
       if (Number(writes?.count ?? 0) >= workspaceLimits.writesInWindow) throw new RequestError(429, 'Workspace write limit reached');
+      if (libraryOnly) {
+        const previous = this.db.prepare('SELECT data FROM revisions WHERE account_id = ? AND version = ?')
+          .get(accountId, baseVersion);
+        const workspace: Workspace = previous ? JSON.parse(String(previous.data)) : { notes: '' };
+        data = { ...workspace, games: data.games ?? [] };
+      }
       const version = baseVersion + 1;
       this.db.prepare('INSERT INTO revisions(account_id, version, data, created_at) VALUES (?, ?, ?, ?)')
         .run(accountId, version, JSON.stringify(data), now);

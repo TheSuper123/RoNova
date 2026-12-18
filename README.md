@@ -54,3 +54,9 @@ Backend z PostgreSQL uruchamia `npm run start:api`. Proces wymaga `RONOVA_POSTGR
 Panel wymaga `RONOVA_WEB_ORIGIN` z dokładnym adresem HTTPS usługi, `RONOVA_OIDC_ISSUER`, `RONOVA_OIDC_CLIENT_ID`, `RONOVA_OIDC_CLIENT_SECRET` oraz tej samej wartości `RONOVA_IDENTITY_EXCHANGE_KEY`. Zarejestruj u dostawcy wyłącznie powrót na ścieżkę `/api/identity/callback` w tym originie. Host przekazywany przez HTTPS proxy musi odpowiadać skonfigurowanemu originowi. Tryb z tokenami demo nie działa w konfiguracji HTTPS.
 
 Po buildzie `npm run test:oidc` sprawdza przepływ z lokalnym testowym dostawcą, TLS i Chromium. Wymaga OpenSSL. Konfiguracja zmiennych i przydzielenie praw do rzeczywistego dostawcy to osobny etap. Płatności w tym trybie pozostają wyłączone.
+
+## Synchronizacja biblioteki rozszerzenia
+
+Opcjonalny build z `VITE_RONOVA_SYNC_ORIGIN` zawiera możliwość połączenia z jednym wskazanym hostem. Do pracy lokalnej użyj `VITE_RONOVA_SYNC_ORIGIN=http://localhost:3001 npm run build:extension`. Serwer webowy może dopuszczać origin rozszerzenia przez `RONOVA_EXTENSION_ID` ustawiony na identyfikator paczki Chromium. Po aktywacji Pro utwórz token w panelu konta i wprowadź go w Nova Shield. Zakres tokenu pozwala synchronizować wyłącznie bibliotekę i wygasa po 30 dniach. Odłączenie usuwa token z urządzenia. Panel konta umożliwia unieważnienie wszystkich połączeń rozszerzenia.
+
+Przy zmianach na obu urządzeniach RoNova pokazuje konflikt i czeka na wybór kopii. Test zbudowanego panelu uruchom przez `npm run test:extension-sync` po buildzie Next.js i buildzie rozszerzenia dla adresu demo. Test symuluje magazyn i uprawnienia rozszerzenia, korzystając z rzeczywistego lokalnego API.

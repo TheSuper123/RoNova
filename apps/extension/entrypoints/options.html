@@ -219,7 +219,21 @@
     </section>
     <section id="shield" data-workspace-page="shield" aria-labelledby="privacy-title">
       <h2 id="privacy-title">Nova Shield</h2>
-      <p>Your saved games and preferences stay in this browser.</p>
+      <h3>Library synchronization</h3>
+      <form id="sync-form" hidden>
+        <label>RoNova sync token <input name="token" type="password" maxlength="43" required autocomplete="off"></label>
+        <button type="submit">Enable synchronization</button>
+      </form>
+      <div class="actions" id="sync-controls" hidden>
+        <button class="secondary" type="button" id="sync-now">Sync now</button>
+        <button class="secondary" type="button" id="sync-stop">Disconnect this device</button>
+      </div>
+      <div class="actions" id="sync-conflict" hidden>
+        <button class="secondary" type="button" id="sync-local">Keep this device's library</button>
+        <button class="secondary" type="button" id="sync-cloud">Keep cloud library</button>
+      </div>
+      <p id="sync-status" role="status"></p>
+      <p>Your library stays in this browser unless you enable synchronization. Preferences remain local.</p>
       <p>Current browser permissions <strong id="granted-permissions">Checking…</strong></p>
       <p>Storage saves workspace data on this device. Alarms schedule reminders. Desktop notifications are optional.</p>
       <form id="link-check">
