@@ -93,6 +93,10 @@ export class PostgresRoNova {
     return validatePatronage(await this.adapter.readPatronage(patronId), patronId, this.profile);
   }
 
+  async checkReadiness() {
+    await this.database.query('SELECT id FROM ronova.accounts LIMIT 0');
+  }
+
   async link(account: string, code: string) {
     const patronId = await this.adapter.confirmLink({ code, accountId: account });
     if (!patronId) throw new RequestError(400, 'Invalid or expired link');

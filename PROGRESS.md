@@ -146,3 +146,8 @@
 
 - Dodano lokalne filtrowanie po tekście, gatunku, języku, trybie i kompletności własnych informacji. Zmiana filtra nie usuwa kart z już otwartego porównania.
 - Przeszło 35 testów, build WXT i test panelu z symulacją magazynu.
+
+## Gotowość API i weryfikacja lokalna
+
+- Endpoint gotowości sprawdza dostęp do schematu bazy. Launcher PostgreSQL wypisuje zbiorcze statusy i rozkład czasu odpowiedzi bez adresów, danych wejściowych i identyfikatorów kont. Panel dodaje nagłówki ochrony przed osadzaniem i węższą politykę uprawnień przeglądarki.
+- `npm run verify` przeszedł cały cykl. Obejmuje 37 testów, sprawdzanie typów, build produkcyjny Next.js, dwa warianty WXT, HTTP i Playwright, test OIDC oraz scenariusze panelu rozszerzenia i synchronizacji z symulacją magazynu.

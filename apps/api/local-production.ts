@@ -1,3 +1,4 @@
+import { ApiMetrics } from './metrics.ts';
 import { Pool } from 'pg';
 import { decodeExchangeSecret } from '../../packages/shared/identity-assertion.ts';
 import { createApi } from './http.ts';
@@ -24,12 +25,17 @@ const unavailablePatronite: PatroniteAdapter = {
 const service = new PostgresRoNova({
   database: pool, adapter: unavailablePatronite, profile: 'unconfigured', tier: 'unconfigured',
 });
+const metrics = new ApiMetrics();
 const server = createApi(service, {
   key: decodeExchangeSecret(rawKey),
   issue: ({ account, nonce, expires }) => service.provisionSession(account, { nonce, expires }),
-});
-await pool.query('SELECT 1 FROM ronova.accounts LIMIT 0');
+}, (observation) => metrics.record(observation));
+await service.checkReadiness();
 server.listen(3000, '127.0.0.1', () => console.log('RoNova API listening on loopback.'));
-function stop() { server.close(() => void pool.end()); }
+const report = setInterval(() => {
+  console.log(JSON.stringify({ type: 'ronova-api-metrics', ...metrics.snapshot() }));
+}, 60_000);
+report.unref();
+function stop() { clearInterval(report); server.close(() => void pool.end()); }
 process.once('SIGINT', stop);
 process.once('SIGTERM', stop);

@@ -1,4 +1,5 @@
 import { verifyIdentity } from '../../packages/shared/identity-assertion.ts';
+import type { ApiObservation } from './metrics.ts';
 import { RequestBudget } from './limits.ts';
 import { createServer, type IncomingMessage } from 'node:http';
 import { parseWorkspace, type Workspace } from '../../packages/shared/workspace.ts';
@@ -32,16 +33,21 @@ function revisionNumber(value: unknown): value is number {
 
 export function createApi(service: RoNova | PostgresRoNova, identity?: {
   key: Buffer; issue: (assertion: { account: string; nonce: string; expires: number }) => Promise<string>;
-}) {
+}, observe?: (observation: ApiObservation) => void) {
   const requestBudget = new RequestBudget({ maximum: 180, windowMs: 60_000, capacity: 4096 });
   return createServer({ requestTimeout: 15_000 }, async (request, response) => {
+    const started = performance.now();
+    response.once('finish', () => observe?.({ status: response.statusCode, durationMs: performance.now() - started }));
     response.setHeader('content-type', 'application/json; charset=utf-8');
     response.setHeader('cache-control', 'no-store');
     response.setHeader('x-content-type-options', 'nosniff');
     try {
       if (request.headers.origin) throw new RequestError(403, 'Cross-origin access disabled');
       const route = `${request.method} ${request.url}`;
-      if (route === 'GET /v1/status') return response.end(JSON.stringify({ status: 'ok' }));
+      if (route === 'GET /v1/status') {
+        await service.checkReadiness();
+        return response.end(JSON.stringify({ status: 'ok' }));
+      }
       const wait = requestBudget.consume(request.socket.remoteAddress ?? 'unknown', Date.now());
       if (wait) {
         response.setHeader('retry-after', String(wait));

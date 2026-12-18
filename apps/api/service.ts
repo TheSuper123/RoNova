@@ -100,6 +100,10 @@ export class RoNova {
     }
   }
 
+  checkReadiness() {
+    this.db.prepare('SELECT id FROM accounts LIMIT 0').get();
+  }
+
   async link(accountId: string, code: string) {
     const patronId = await this.adapter.confirmLink({ code, accountId });
     if (!patronId) throw new RequestError(400, 'Invalid or expired link');
