@@ -41,3 +41,9 @@
 - Dodano strukturę workspace z kolekcją przy wpisie, prywatnymi notatkami i szablonami. Backend waliduje rozmiary, postać adresów i unikalne identyfikatory. Zachowano zapis starszego klienta z samym polem notes.
 - Endpoint odczytu bieżącej wersji i przywracanie do nowej rewizji, z kontrolą wersji i uprawnienia. Dodano unieważnienie wszystkich sesji danego konta.
 - Trzynaście testów przeszło, w tym odtworzenie wersji, konflikt i izolacja sesji.
+
+## Panel webowy
+
+- Dodano panel Next.js/React z widokiem konta, notatką Pro i historią rewizji, odtwarzaniem, eksportem i usuwaniem konta. Diagnostyka trybu demo jasno oznacza symulowane wpłaty.
+- Tryb demo ograniczono do pętli zwrotnej i jawnego włączenia. Trasy panelu weryfikują pochodzenie operacji zapisu, zapisują token sesji w ciasteczku HttpOnly/SameSite Strict i kierują wyłącznie do wskazanych tras API.
+- Build Next.js, sprawdzanie typów i `npm run test:web` przeszły. Test objął nieprawidłowe pochodzenie, sesję, aktywację Pro, zapis, konflikt i unieważnienie sesji. Logowanie produkcyjne pozostaje osobnym zadaniem.

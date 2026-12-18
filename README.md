@@ -30,3 +30,9 @@ Wpłata i połączenie z Patronite są symulowane. Dane demo znikają po zatrzym
 ## Rozszerzenie Chromium
 
 W przeglądarce obsługującej rozszerzenia rozpakowane otwórz `chrome://extensions`, włącz tryb deweloperski i wybierz katalog `apps/extension`. Z menu rozszerzenia otwórz bibliotekę. Możesz samodzielnie zapisywać, edytować, wyszukiwać i usuwać gry oraz pobrać kopię biblioteki w JSON. Rozszerzenie przechowuje zapisy lokalnie i działa bez konta.
+
+## Panel webowy
+
+Zbuduj panel poleceniem `npm run build:web`. W osobnym terminalu uruchom `npm run demo`, a następnie `RONOVA_WEB_DEMO=1 npm run start:web`. Otwórz `http://localhost:3001` i użyj tokenu oraz kodu z procesu demo. Tryb lokalny wymaga dokładnie hosta `localhost:3001`. Dostęp do backendu odbywa się przez serwerową trasę panelu.
+
+`npm run test:web` uruchamia oba procesy po wcześniejszym zbudowaniu panelu i sprawdza sesję, aktywację Pro, zapis, konflikt oraz unieważnienie sesji. Zatrzymaj własne procesy demo przed testem, aby zwolnić porty 3000 i 3001.

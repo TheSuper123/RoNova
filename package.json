@@ -2,6 +2,26 @@
   "name": "ronova",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=24"},
-  "scripts": {"test": "node --test tests/*.test.ts", "demo": "node apps/api/demo.ts"}
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.ts",
+    "demo": "node apps/api/demo.ts",
+    "build:web": "next build apps/web --webpack",
+    "start:web": "next start apps/web -H 127.0.0.1 -p 3001",
+    "dev:web": "next dev apps/web -H 127.0.0.1 -p 3001",
+    "test:web": "node scripts/web-smoke.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
 }

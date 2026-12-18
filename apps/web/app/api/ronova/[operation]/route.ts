@@ -1,0 +1,101 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+const cookieName = 'ronova_demo_session';
+const upstream = 'http://127.0.0.1:3000';
+const operations = {
+  entitlements: ['GET', 'me/entitlements'],
+  link: ['POST', 'billing/link'],
+  workspace: ['GET', 'workspace'],
+  sync: ['POST', 'workspace/sync'],
+  history: ['GET', 'workspace/revisions'],
+  restore: ['POST', 'workspace/restore'],
+  export: ['POST', 'account/export'],
+  delete: ['DELETE', 'account'],
+  revoke: ['POST', 'account/revoke-sessions'],
+} as const;
+
+const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
+const json = (error: string, status: number) => NextResponse.json({ error }, { status, headers });
+
+async function readBody(request: NextRequest, limit: number) {
+  const reader = request.body?.getReader();
+  if (!reader) return undefined;
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const item = await reader.read();
+      if (item.done) return Buffer.concat(parts).toString('utf8');
+      size += item.value.byteLength;
+      if (size > limit) {
+        await reader.cancel();
+        throw new RangeError('Body too large');
+      }
+      parts.push(item.value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+async function handler(request: NextRequest, context: { params: Promise<{ operation: string }> }) {
+  // The token exchange is available only in the explicitly enabled loopback demo.
+  if (process.env.RONOVA_WEB_DEMO !== '1' || request.nextUrl.hostname !== 'localhost'
+      || request.headers.get('host') !== 'localhost:3001') {
+    return json('The local demo is disabled.', 404);
+  }
+  if (request.method !== 'GET' && request.headers.get('origin') !== 'http://localhost:3001') {
+    return json('Cross-origin request rejected.', 403);
+  }
+  const { operation } = await context.params;
+  try {
+    if (operation === 'logout' && request.method === 'POST') {
+      const response = new NextResponse(null, { status: 204, headers });
+      response.cookies.delete(cookieName);
+      return response;
+    }
+
+    if (operation === 'login' && request.method === 'POST') {
+      let token: unknown;
+      try {
+        token = JSON.parse((await readBody(request, 1024)) ?? '').token;
+      } catch {
+        return json('Invalid demo token.', 400);
+      }
+      if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(token)) {
+        return json('Invalid demo token.', 400);
+      }
+      const result = await fetch(upstream + '/v1/me/entitlements', {
+        headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(3000),
+        cache: 'no-store', redirect: 'error',
+      });
+      if (!result.ok) return json('Demo session unavailable.', result.status === 401 ? 401 : 503);
+      const response = new NextResponse(null, { status: 204, headers });
+      response.cookies.set(cookieName, token, { httpOnly: true, sameSite: 'strict', path: '/', maxAge: 3600 });
+      return response;
+    }
+
+    if (!Object.hasOwn(operations, operation)) return json('Unknown operation.', 404);
+    const [method, path] = operations[operation as keyof typeof operations];
+    if (request.method !== method) return json('Method not allowed.', 405);
+    const token = request.cookies.get(cookieName)?.value;
+    if (!token) return json('Sign in to your demo session.', 401);
+    const body = method === 'POST' ? await readBody(request, 262_144) : undefined;
+    const result = await fetch(upstream + '/v1/' + path, {
+      method, body, redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(3000),
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    });
+    const response = new NextResponse(result.status === 204 ? null : await result.text(), {
+      status: result.status, headers: { ...headers, 'Content-Type': 'application/json' },
+    });
+    if (result.status === 401 || (result.ok && (operation === 'delete' || operation === 'revoke'))) {
+      response.cookies.delete(cookieName);
+    }
+    return response;
+  } catch (error) {
+    if (error instanceof RangeError) return json('Request too large.', 413);
+    return json('RoNova API is unavailable.', 503);
+  }
+}
+
+export { handler as GET, handler as POST, handler as DELETE };
