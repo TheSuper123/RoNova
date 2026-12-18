@@ -67,6 +67,19 @@ try {
   await page.getByText('Known prices: 50 Robux').waitFor();
   await page.getByRole('button', { name: 'Set a reminder' }).click();
   assert.equal(await page.getByLabel('Reminder name').inputValue(), 'Check price: Sample item');
+  await page.getByRole('link', { name: 'Creator', exact: true }).click();
+  await page.getByLabel('Project title').fill('Example release');
+  await page.getByRole('button', { name: 'Add project' }).click();
+  await page.getByLabel('Project', { exact: true }).selectOption({ label: 'Example release' });
+  for (const [passed, duration] of [['4', '15'], ['5', '12']]) {
+    await page.getByLabel('Test name').fill('Smoke');
+    await page.getByLabel('Passed', { exact: true }).fill(passed);
+    await page.getByLabel('Total', { exact: true }).fill('5');
+    await page.getByLabel('Duration (seconds)').fill(duration);
+    await page.getByRole('button', { name: 'Record test run' }).click();
+    await page.getByText(`Smoke · ${passed}/5 passed in ${duration}s`, { exact: false }).waitFor();
+  }
+  await page.getByText('Change from previous: 1 passed, -3s', { exact: false }).waitFor();
   await page.getByRole('link', { name: 'Help & shortcuts' }).click();
   await page.getByLabel('Shortcut label').fill('Example notes');
   await page.getByLabel('HTTPS address').fill('https://example.com/notes');

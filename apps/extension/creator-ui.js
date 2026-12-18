@@ -1,4 +1,4 @@
-import { completeTask, creatorProject } from './creator.js';
+import { compareCreatorRuns, completeTask, creatorProject, creatorRun, parseProjects } from './creator.js';
 import { downloadJson } from './settings-ui.js';
 
 const key = 'creator.v1';
@@ -7,6 +7,8 @@ export function initCreator() {
   const form = document.querySelector('#project-form');
   const list = document.querySelector('#projects');
   const status = document.querySelector('#creator-status');
+  const tests = document.querySelector('#creator-test-form');
+  const testResult = document.querySelector('#creator-test-result');
   const cancel = document.querySelector('#cancel-project');
   let projects = [];
   let editing;
@@ -47,6 +49,11 @@ export function initCreator() {
   }
 
   function render() {
+    const activeProject = tests.elements.project.value;
+    tests.elements.project.replaceChildren(new Option('Choose a project', ''),
+      ...projects.map((project) => new Option(project.title, project.id)));
+    tests.elements.project.value = projects.some(({ id }) => id === activeProject) ? activeProject : '';
+    renderRuns();
     list.replaceChildren();
     const sorted = [...projects].sort((a, b) => (a.release || '9999').localeCompare(b.release || '9999'));
     for (const project of sorted) {
@@ -109,11 +116,52 @@ export function initCreator() {
       }
       if (!current.some((entry) => entry.id === id)) throw new Error('This project was removed.');
       return current.map((entry) => entry.id !== id ? entry : {
-        ...next, id, tasks: next.tasks.map((task) =>
+        ...next, id, runs: entry.runs ?? [], tasks: next.tasks.map((task) =>
           entry.tasks.find(({ label }) => label === task.label) ?? task),
       });
     })) reset();
   });
+  function renderRuns() {
+    const project = projects.find(({ id }) => id === tests.elements.project.value);
+    const runs = project?.runs ?? [];
+    testResult.replaceChildren();
+    for (const [index, run] of runs.slice(0, 5).entries()) {
+      const row = document.createElement('li');
+      const earlier = runs.slice(index + 1).find((candidate) => candidate.name === run.name && candidate.total === run.total);
+      const delta = compareCreatorRuns(earlier, run);
+      row.textContent = `${run.name} · ${run.passed}/${run.total} passed in ${run.elapsed}s · ${new Date(run.at).toLocaleString()}`
+        + (delta ? ` · Change from previous: ${delta.additionalPassed} passed, ${delta.timeDifference}s` : '');
+      testResult.append(row);
+    }
+  }
+
+  tests.elements.project.addEventListener('change', renderRuns);
+  tests.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(tests));
+    if (await change((current) => {
+      if (!current.some(({ id }) => id === fields.project)) throw new Error('Choose a project first.');
+      const run = creatorRun(fields, Date.now());
+      return current.map((project) => project.id !== fields.project ? project
+        : { ...project, runs: [run, ...(project.runs ?? [])].slice(0, 50) });
+    })) {
+      for (const field of ['name', 'elapsed', 'passed', 'total']) tests.elements[field].value = '';
+    }
+  });
+  document.querySelector('#import-projects').addEventListener('change', async (event) => {
+    const input = event.currentTarget;
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      if (file.size > 400_000) throw new Error('Project backup is too large.');
+      const next = parseProjects(await file.text());
+      if (confirm(`Replace local projects with ${next.length} projects from this backup?`)) {
+        if (await change(() => next)) reset();
+      }
+    } catch { status.textContent = 'Choose a valid RoNova Creator backup.'; }
+    finally { input.value = ''; }
+  });
+
   cancel.addEventListener('click', reset);
   document.querySelector('#export-projects').addEventListener('click', () =>
     downloadJson('ronova-projects.json', { version: 1, projects }));

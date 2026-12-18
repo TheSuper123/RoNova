@@ -10,3 +10,15 @@ test('Creator validates release dates and deduplicates private checklist entries
   assert.throws(() => creatorProject({ ...input, release: '2027-02-29' }));
   assert.throws(() => creatorProject({ ...input, title: ' ' }));
 });
+
+test('Creator compares like test runs and validates imported private project data', async () => {
+  const { compareCreatorRuns, creatorRun, parseProjects } = await import('../apps/extension/creator.js');
+  const first = creatorRun({ name: 'Release smoke', elapsed: '15.5', passed: '5', total: '8' }, 1000);
+  const next = creatorRun({ name: 'Release smoke', elapsed: '9.25', passed: '8', total: '8' }, 2000);
+  assert.deepEqual(compareCreatorRuns(first, next), { additionalPassed: 3, timeDifference: -6.25 });
+  assert.equal(compareCreatorRuns(first, { ...next, total: 9 }), null);
+  const project = { id: 'release', title: 'Release', notes: '', release: '',
+    tasks: [{ label: 'Test', done: true }], runs: [next, first] };
+  assert.deepEqual(parseProjects(JSON.stringify({ version: 1, projects: [project] })), [project]);
+  assert.throws(() => parseProjects(JSON.stringify({ version: 1, projects: [project, project] })));
+});
