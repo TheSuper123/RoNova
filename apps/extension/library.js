@@ -1,3 +1,4 @@
+import { initNavigation } from './navigation.js';
 import { initReminders } from './reminders-ui.js';
 import { initLinks } from './links-ui.js';
 import { initCreator } from './creator-ui.js';
@@ -23,6 +24,7 @@ let games = [];
 let editing = null;
 const renderDiscover = initDiscover(() => games);
 initSettings();
+initNavigation();
 initPlanner();
 initMarket();
 initRadar();

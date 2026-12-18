@@ -108,3 +108,8 @@
 
 - Dodano terminy z lokalną datą, status po upływie terminu i przywracanie alarmów przy starcie rozszerzenia. Użytkownik może przyznać i odebrać opcjonalne uprawnienie do powiadomień. Shield pokazuje bieżący stan dostępu. Dane przypomnień nie opuszczają urządzenia.
 - Przeszło 28 testów i kontrola Manifest V3 z alarmami i opcjonalnymi powiadomieniami. Faktyczna dostawa powiadomień systemowych czeka na test w Chromium dopuszczającym ładowanie paczki.
+
+## Nawigacja i testy panelu rozszerzenia
+
+- Panel ma osobne widoki z adresowaniem fragmentem URL, bieżącą pozycją nawigacji i obsługą ukrycia Discover. Układ dostosowuje się do wąskiego okna.
+- Build, 29 testów i Playwright na zbudowanym panelu potwierdziły zapis i odczyt biblioteki, porównania, preferencje, wygląd, Shield i timer. Test używa zwykłej karty z symulacją magazynu. Polityka Chromium nadal blokuje test właściwej instalacji i service workera.

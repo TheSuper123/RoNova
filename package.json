@@ -17,7 +17,8 @@
     "check:extension": "node scripts/check-extension.mjs",
     "demo:postgres": "node apps/api/postgres-demo.ts",
     "typecheck:api": "tsc -p apps/api/tsconfig.json",
-    "test:browser": "node scripts/web-browser.mjs"
+    "test:browser": "node scripts/web-browser.mjs",
+    "test:extension-ui": "node scripts/extension-panel-browser.mjs"
   },
   "dependencies": {
     "next": "16.5.3",

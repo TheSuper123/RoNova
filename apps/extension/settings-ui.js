@@ -21,7 +21,6 @@ export function downloadJson(filename, data) {
 export function initSettings() {
   const form = document.querySelector('#appearance-form');
   const message = document.querySelector('#appearance-message');
-  const discover = document.querySelector('#discover');
   const nav = document.querySelector('#discover-nav');
   let appearance = defaultAppearance;
 
@@ -33,7 +32,7 @@ export function initSettings() {
       else input.value = value;
       document.documentElement.dataset[field] = String(value);
     }
-    discover.hidden = nav.hidden = !next.discover || next.focus;
+    nav.hidden = !next.discover || next.focus;
   }
 
   async function save(next) {

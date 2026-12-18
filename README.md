@@ -44,3 +44,5 @@ API ma też adapter PostgreSQL. Na osobnej lokalnej bazie zastosuj kolejno migra
 Testy wykorzystują lokalny silnik PostgreSQL przez PGlite i wykonują zapytania jako rola aplikacji. Nie potrzeba uruchamiać cudzej bazy ani płatnej usługi.
 
 `npm run test:browser` uruchamia test interfejsu webowego w zainstalowanym Chromium. Domyślna ścieżka to `/usr/bin/chromium`, a inną można podać przez `RONOVA_CHROMIUM`. Tak jak test HTTP wymaga wcześniejszego buildu panelu i wolnych portów 3000 oraz 3001.
+
+Po `npm run build:extension` polecenie `npm run test:extension-ui` sprawdza ekran rozszerzenia w zwykłej karcie Chromium ze stubem magazynu. Test nie zastępuje instalacji Manifest V3 i testu alarmów w profilu, który dopuszcza rozszerzenia rozpakowane.

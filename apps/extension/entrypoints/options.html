@@ -8,10 +8,9 @@
   <script type="module" src="../library.js"></script>
 </head>
 <body>
-  <main>
-    <header>
+  <div class="workspace-shell">
+    <aside class="workspace-sidebar">
       <p class="brand">RoNova</p>
-      <h1>Your workspace</h1>
       <nav aria-label="Workspace sections">
         <a href="#library">Library</a>
         <a href="#discover" id="discover-nav">Discover</a>
@@ -23,8 +22,13 @@
         <a href="#appearance">Appearance</a>
         <a href="#shield">Shield</a>
       </nav>
-    </header>
-    <section aria-labelledby="save-title">
+    </aside>
+    <main class="workspace-content">
+      <header class="workspace-heading">
+        <p>Private workspace</p>
+        <h1 id="workspace-title">Library</h1>
+      </header>
+    <section data-workspace-page="library" aria-labelledby="save-title">
       <h2 id="save-title">Save a game</h2>
       <form id="game-form">
         <label>Title <input name="title" required maxlength="120"></label>
@@ -53,8 +57,9 @@
           <button type="button" class="secondary" id="cancel" hidden>Cancel edit</button>
         </div>
       </form>
+      <p id="status" role="status" aria-live="polite"></p>
     </section>
-    <section id="library" aria-labelledby="saved-title">
+    <section id="library" data-workspace-page="library" aria-labelledby="saved-title">
       <h2 id="saved-title">Saved games</h2>
       <label>Search <input id="query" type="search" placeholder="Title, tag or note"></label>
       <div class="fields">
@@ -64,7 +69,7 @@
       <p id="empty">No saved games yet.</p>
       <ul id="games"></ul>
     </section>
-    <section id="discover" aria-labelledby="discover-title">
+    <section id="discover" data-workspace-page="discover" aria-labelledby="discover-title">
       <h2 id="discover-title">Discover &amp; compare</h2>
       <form id="discover-form">
         <div class="fields">
@@ -82,7 +87,7 @@
       <ul id="discover-results"></ul>
       <div id="comparison" class="table-wrap" aria-live="polite"></div>
     </section>
-    <section id="planner" aria-labelledby="planner-title">
+    <section id="planner" data-workspace-page="planner" aria-labelledby="planner-title">
       <h2 id="planner-title">Session planner</h2>
       <p>Set an intention and a time limit. The timer measures only your planned session in RoNova.</p>
       <form id="session-form">
@@ -121,7 +126,7 @@
       <p id="planner-status" role="status"></p>
       <ul id="journal"></ul>
     </section>
-    <section id="lens" aria-labelledby="lens-title">
+    <section id="lens" data-workspace-page="lens" aria-labelledby="lens-title">
       <h2 id="lens-title">Nova Lens</h2>
       <form id="lens-form">
         <label>Official game or item link <input name="address" type="url" required maxlength="2048"></label>
@@ -140,7 +145,7 @@
       <p id="server-status" role="status"></p>
       <ul id="server-list"></ul>
     </section>
-    <section id="radar" aria-labelledby="radar-title">
+    <section id="radar" data-workspace-page="radar" aria-labelledby="radar-title">
       <h2 id="radar-title">Game Radar</h2>
       <p>Compare trends in measurements you own or have permission to use. Imports stay on this device.</p>
       <details>
@@ -154,7 +159,7 @@
       <p role="status" id="radar-status"></p>
       <ul id="radar-results"></ul>
     </section>
-    <section id="creator" aria-labelledby="creator-title">
+    <section id="creator" data-workspace-page="creator" aria-labelledby="creator-title">
       <h2 id="creator-title">Creator projects</h2>
       <p>Track personal release plans and checklist progress on this device.</p>
       <form id="project-form">
@@ -173,7 +178,7 @@
       <ul id="projects"></ul>
       <button type="button" class="secondary" id="export-projects">Export projects</button>
     </section>
-    <section id="market" aria-labelledby="market-title">
+    <section id="market" data-workspace-page="market" aria-labelledby="market-title">
       <h2 id="market-title">Market planner</h2>
       <p>Keep a local list of items and compare costs using the prices you enter.</p>
       <form id="budget-form">
@@ -193,7 +198,7 @@
       <p id="market-status" role="status"></p>
       <ul id="market-items"></ul>
     </section>
-    <section id="appearance" aria-labelledby="appearance-title">
+    <section id="appearance" data-workspace-page="appearance" aria-labelledby="appearance-title">
       <h2 id="appearance-title">Appearance</h2>
       <form id="appearance-form">
         <div class="fields">
@@ -212,7 +217,7 @@
       </form>
       <p id="appearance-message" role="status"></p>
     </section>
-    <section id="shield" aria-labelledby="privacy-title">
+    <section id="shield" data-workspace-page="shield" aria-labelledby="privacy-title">
       <h2 id="privacy-title">Nova Shield</h2>
       <p>Your saved games and preferences stay in this browser.</p>
       <p>Current browser permissions <strong id="granted-permissions">Checking…</strong></p>
@@ -228,7 +233,7 @@
       </div>
       <label>Restore library from backup <input type="file" id="import-library" accept=".json,application/json"></label>
     </section>
-    <p id="status" role="status" aria-live="polite"></p>
-  </main>
+    </main>
+  </div>
 </body>
 </html>
