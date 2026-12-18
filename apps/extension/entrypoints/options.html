@@ -16,6 +16,7 @@
         <a href="#library">Library</a>
         <a href="#discover" id="discover-nav">Discover</a>
         <a href="#planner">Planner</a>
+        <a href="#lens">Lens &amp; servers</a>
         <a href="#radar">Radar</a>
         <a href="#creator">Creator</a>
         <a href="#market">Market planner</a>
@@ -106,6 +107,25 @@
       </form>
       <p id="planner-status" role="status"></p>
       <ul id="journal"></ul>
+    </section>
+    <section id="lens" aria-labelledby="lens-title">
+      <h2 id="lens-title">Nova Lens</h2>
+      <form id="lens-form">
+        <label>Official game or item link <input name="address" type="url" required maxlength="2048"></label>
+        <button type="submit">Inspect link</button>
+      </form>
+      <div id="lens-output" aria-live="polite"></div>
+      <h3>Server bookmarks</h3>
+      <p>Save a server link you have access to. Roblox controls whether the link permits you to join. These bookmarks stay on this device.</p>
+      <form id="server-form">
+        <div class="fields">
+          <label>Bookmark name <input name="label" maxlength="100" required></label>
+          <label>Server link <input name="address" type="url" maxlength="2048" required></label>
+        </div>
+        <button type="submit">Save server link</button>
+      </form>
+      <p id="server-status" role="status"></p>
+      <ul id="server-list"></ul>
     </section>
     <section id="radar" aria-labelledby="radar-title">
       <h2 id="radar-title">Game Radar</h2>

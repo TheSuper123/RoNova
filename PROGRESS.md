@@ -98,3 +98,8 @@
 
 - Zapis workspace jest ograniczony transakcyjnie do 12 rewizji na minutę na konto. Każdy zapis zachowuje ostatnie 50 rewizji. Proxy HTTP ma dodatkowy limit w obrębie procesu i ograniczoną pamięć liczników. Dla wdrożenia wieloinstancyjnego nadal potrzebny jest wspólny limit na brzegu sieci.
 - Przeszło 25 testów, w tym retencja, odtworzenie po przekroczeniu limitu i migracje PostgreSQL. `npm audit` nie zgłosił podatności w aktualnie zainstalowanych zależnościach.
+
+## Lens i prywatne zakładki serwerów
+
+- Lens pokazuje publiczny identyfikator gry lub przedmiotu na podstawie wpisanego adresu. Można skopiować oczyszczony publiczny link. Linki do serwerów są osobnymi zakładkami lokalnymi, bez eksportu do Pro i bez automatycznego dołączania czy odpytywania graczy.
+- Przeszło 27 testów, budowanie i kontrola manifestu. Integracja z DOM Roblox, sortowanie serwerów i metryki należą do zadań zależnych od zatwierdzenia źródła i zasad.

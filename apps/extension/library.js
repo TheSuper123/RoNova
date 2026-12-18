@@ -1,3 +1,4 @@
+import { initLinks } from './links-ui.js';
 import { initCreator } from './creator-ui.js';
 import { initRadar } from './radar-ui.js';
 import { initMarket } from './market-ui.js';
@@ -25,6 +26,7 @@ initPlanner();
 initMarket();
 initRadar();
 initCreator();
+initLinks();
 
 async function load() {
   const data = await chrome.storage.local.get(key);
