@@ -26,3 +26,21 @@ test('formats manually saved data and searches titles, tags and notes', () => {
   }
   assert.deepEqual(filterGames([game], 'no match'), []);
 });
+
+test('passport validates personal fields and filters legacy, archived and pinned games', async () => {
+  const { passportFields, visibleGames } = await import('../apps/extension/model.js');
+  const form = new FormData();
+  form.set('status', 'today');
+  form.set('rating', '5');
+  form.set('collection', 'Team');
+  form.set('pinned', 'on');
+  const details = passportFields(form);
+  const legacy = { title: 'Earlier', tags: [], note: '' };
+  const entry = { ...legacy, ...details, title: 'Team play' };
+  const archived = { ...entry, archived: true };
+  assert.deepEqual(visibleGames([legacy, archived, entry]), [entry, legacy]);
+  assert.deepEqual(visibleGames([legacy, archived, entry], { scope: 'today', collection: 'Team' }), [entry]);
+  assert.deepEqual(visibleGames([legacy, archived, entry], { scope: 'archived' }), [archived]);
+  form.set('rating', '6');
+  assert.throws(() => passportFields(form));
+});

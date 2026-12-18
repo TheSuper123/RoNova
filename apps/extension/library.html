@@ -20,6 +20,23 @@
         <label>Roblox game link <input name="url" type="url" required maxlength="2048"></label>
         <label>Tags <input name="tags" maxlength="160" placeholder="Adventure, co-op"></label>
         <label>Private note <textarea name="note" maxlength="1000"></textarea></label>
+        <fieldset>
+          <legend>Game Passport</legend>
+          <div class="fields">
+            <label>Status <select name="status"><option value="backlog">To check</option><option value="today">Play today</option><option value="return">Play again</option><option value="finished">Finished</option></select></label>
+            <label>Your rating <select name="rating"><option value="">Unrated</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+            <label>Genre <input name="genre" maxlength="60"></label>
+            <label>Language <input name="language" maxlength="60"></label>
+            <label>Game mode <select name="mode"><option value="">Unknown</option><option value="solo">Solo</option><option value="coop">Co-op</option><option value="competitive">Competitive</option></select></label>
+            <label>Collection <input name="collection" maxlength="60"></label>
+          </div>
+          <label>Personal goal <input name="goal" maxlength="300"></label>
+          <div class="actions">
+            <label><input name="favorite" type="checkbox"> Favorite</label>
+            <label><input name="pinned" type="checkbox"> Pin</label>
+            <label><input name="archived" type="checkbox"> Archive</label>
+          </div>
+        </fieldset>
         <div class="actions">
           <button type="submit" id="save">Save game</button>
           <button type="button" class="secondary" id="cancel" hidden>Cancel edit</button>
@@ -29,6 +46,10 @@
     <section aria-labelledby="saved-title">
       <h2 id="saved-title">Saved games</h2>
       <label>Search <input id="query" type="search" placeholder="Title, tag or note"></label>
+      <div class="fields">
+        <label>Show <select id="scope"><option value="active">All active</option><option value="today">Play today</option><option value="return">Play again</option><option value="favorite">Favorites</option><option value="archived">Archive</option></select></label>
+        <label>Collection <select id="collection"><option value="">All collections</option></select></label>
+      </div>
       <p id="empty">No saved games yet.</p>
       <ul id="games"></ul>
     </section>

@@ -39,3 +39,8 @@ ul { padding: 0; list-style: none; }
 li { border-top: 1px solid var(--border); padding-block: .85rem; overflow-wrap: anywhere; }
 li p { white-space: pre-wrap; color: var(--muted); }
 li .actions { margin-top: .5rem; }
+fieldset { border: 1px solid var(--border); border-radius: .5rem; margin: 0 0 1rem; padding: 0 .75rem; min-width: 0; }
+legend { padding-inline: .35rem; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0 .75rem; }
+select { display: block; width: 100%; margin-top: .25rem; padding: .5rem; border: 1px solid var(--border); border-radius: .4rem; color: var(--text); background: var(--canvas); font: inherit; }
+input[type="checkbox"] { display: inline-block; width: auto; margin: 0 .25rem 0 0; accent-color: var(--accent); }

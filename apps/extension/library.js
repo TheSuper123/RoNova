@@ -1,10 +1,12 @@
-import { filterGames, gameFields } from './model.js';
+import { gameFields, passportFields, visibleGames } from './model.js';
 
 const key = 'library.v1';
 const form = document.querySelector('#game-form');
 const submit = document.querySelector('#save');
 const cancel = document.querySelector('#cancel');
 const query = document.querySelector('#query');
+const scope = document.querySelector('#scope');
+const collection = document.querySelector('#collection');
 const list = document.querySelector('#games');
 const empty = document.querySelector('#empty');
 const status = document.querySelector('#status');
@@ -29,6 +31,12 @@ function edit(game) {
   form.elements.namedItem('url').value = game.url;
   form.elements.namedItem('tags').value = game.tags.join(', ');
   form.elements.namedItem('note').value = game.note;
+  for (const name of ['genre', 'language', 'mode', 'collection', 'goal', 'rating', 'status']) {
+    form.elements.namedItem(name).value = game[name] ?? (name === 'status' ? 'backlog' : '');
+  }
+  for (const name of ['favorite', 'pinned', 'archived']) {
+    form.elements.namedItem(name).checked = Boolean(game[name]);
+  }
   submit.textContent = 'Save changes';
   cancel.hidden = false;
   form.elements.namedItem('title').focus();
@@ -44,7 +52,12 @@ function button(label, action) {
 }
 
 function render() {
-  const visible = filterGames(games, query.value);
+  const selected = collection.value;
+  const collections = [...new Set(games.map((game) => game.collection).filter(Boolean))].sort();
+  collection.replaceChildren(new Option('All collections', ''),
+    ...collections.map((name) => new Option(name, name)));
+  collection.value = collections.includes(selected) ? selected : '';
+  const visible = visibleGames(games, { query: query.value, scope: scope.value, collection: collection.value });
   list.replaceChildren();
   empty.hidden = visible.length > 0;
   empty.textContent = games.length ? 'No games match this search.' : 'No saved games yet.';
@@ -56,7 +69,10 @@ function render() {
     link.rel = 'noopener noreferrer';
     link.textContent = game.title;
     item.append(link);
-    for (const detail of [game.tags.join(' · '), game.note].filter(Boolean)) {
+    for (const detail of [
+      [game.collection, game.genre, game.language, game.rating && `${game.rating}/5`].filter(Boolean).join(' · '),
+      game.tags.join(' · '), game.goal, game.note,
+    ].filter(Boolean)) {
       const paragraph = document.createElement('p');
       paragraph.textContent = detail;
       item.append(paragraph);
@@ -96,7 +112,7 @@ form.addEventListener('submit', async (event) => {
   submit.disabled = true;
   try {
     const saved = await update((current) => {
-      const game = gameFields(fields);
+      const game = { ...gameFields(fields), ...passportFields(fields) };
       if (current.some((entry) => entry.url === game.url && entry.id !== id)) {
         throw new Error('This game is already saved.');
       }
@@ -111,6 +127,8 @@ form.addEventListener('submit', async (event) => {
 });
 cancel.addEventListener('click', resetForm);
 query.addEventListener('input', render);
+scope.addEventListener('change', render);
+collection.addEventListener('change', render);
 document.querySelector('#export').addEventListener('click', async () => {
   try {
     const blob = new Blob([JSON.stringify({ version: 1, games: await load() }, null, 2)], {

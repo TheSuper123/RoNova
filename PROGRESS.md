@@ -19,3 +19,9 @@
 - Prototyp wykorzystuje natywne API Chromium oraz JavaScript. Wybór WXT lub Plasmo i React jest kolejnym etapem przewidzianym w Masterplanie. Biblioteka lokalna nie jest jeszcze połączona z backendem.
 - Siedem testów automatycznych przechodzi. Osobna próba HTTP potwierdziła połączenie z symulowanym patronatem, aktywację Pro i zapis rewizji przez lokalny proces demo.
 - Chromium w tym środowisku blokuje ładowanie rozszerzeń rozpakowanych polityką administratora. Test modelu biblioteki i składni przeszedł, a etap testowania interfejsu w przeglądarce wymaga dozwolonego profilu Chromium.
+
+## Game Passport
+
+- Przegląd wszystkich modułów i bramek zapisano w [backlogu](docs/backlog.md).
+- Game Passport obsługuje status, ocenę, cel, kolekcję, gatunek, język i tryb gry oraz ulubione, przypięcie i archiwizację. Starsze wpisy nadal są widoczne i edytowalne.
+- Osiem testów i kontrola składni modułu interfejsu przeszły.
