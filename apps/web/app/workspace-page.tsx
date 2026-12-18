@@ -112,6 +112,8 @@ export default function WorkspacePage({ mode, signInFailed }: { mode: "demo" | "
       <nav aria-label="Workspace sections">
         <a href="#workspace">Workspace</a>
         <a href="#account">Account</a>
+        <a href="/about">About RoNova</a>
+        <a href="/privacy">Privacy</a>
         {plan?.pro && <><a href="#templates">Private templates</a><a href="#history">Revision history</a></>}
       </nav>
       {mode === "demo" && <p className="muted">Local demo · Simulated Patronite</p>}

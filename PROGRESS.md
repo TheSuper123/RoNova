@@ -135,3 +135,9 @@
 
 - Panel rozszerzenia pozwala przełączać EN/PL i zapamiętuje wybór. Przetłumaczono nawigację, formularze i główne widoki z obsługą atrybutu lang. Wpisy użytkownika zachowują oryginalną treść.
 - Przeszły 34 testy i próba przełączenia języka w Chromium. Tłumaczenie wszystkich komunikatów szczegółowych, popupu i panelu webowego pozostaje otwarte.
+
+## Strona produktu i przejrzystość danych
+
+- Dodano lokalne widoki About i Privacy. Strona pozwala porównać fikcyjne gry, pokazuje zakres Free/Pro, prowadzi przez pierwszy zapis i jasno oznacza niedostępność płatności.
+- Privacy opisuje uprawnienia, dane lokalne i synchronizowane oraz ścieżki eksportu/usunięcia. To opis aktualnego działania produktu. Zatwierdzona polityka prawna przed wydaniem pozostaje do przygotowania.
+- Build i test Chromium objęły interaktywny przykład oraz przejście do opisu prywatności.

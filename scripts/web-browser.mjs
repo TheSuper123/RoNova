@@ -54,6 +54,14 @@ await withDemoServices(async ({ root, token, code }) => {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await page.getByText('Demo session unavailable.').waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    await page.goto(root + '/about');
+    await page.getByRole('heading', { name: 'Find something worth playing.' }).waitFor();
+    await page.getByRole('checkbox', { name: 'Atlas Workshop' }).uncheck();
+    await page.getByText('Choose at least two games.').waitFor();
+    await page.getByRole('checkbox', { name: 'Pixel Pier' }).check();
+    assert.equal(await page.getByRole('columnheader', { name: 'Pixel Pier' }).count(), 1);
+    await page.getByRole('link', { name: 'Privacy' }).click();
+    await page.getByRole('heading', { name: 'Data and privacy' }).waitFor();
     assert.deepEqual(exceptions, []);
     console.log('Chromium passed: sign-in, link, editing, revision restore, account export and session revocation.');
   } finally {
