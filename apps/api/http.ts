@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage } from 'node:http';
 import { parseWorkspace, type Workspace } from '../../packages/shared/workspace.ts';
+import type { PostgresRoNova } from './postgres.ts';
 import { RequestError, type RoNova } from './service.ts';
 
 async function readObject(request: IncomingMessage, limit = 32_768): Promise<Record<string, unknown>> {
@@ -27,7 +28,7 @@ function revisionNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
-export function createApi(service: RoNova) {
+export function createApi(service: RoNova | PostgresRoNova) {
   return createServer({ requestTimeout: 15_000 }, async (request, response) => {
     response.setHeader('content-type', 'application/json; charset=utf-8');
     response.setHeader('cache-control', 'no-store');
@@ -36,11 +37,11 @@ export function createApi(service: RoNova) {
       if (request.headers.origin) throw new RequestError(403, 'Cross-origin access disabled');
       const route = `${request.method} ${request.url}`;
       if (route === 'GET /v1/status') return response.end(JSON.stringify({ status: 'ok' }));
-      const account = service.authenticate(request.headers.authorization);
+      const account = await service.authenticate(request.headers.authorization);
       let result: unknown;
       switch (route) {
         case 'GET /v1/me/entitlements':
-          result = service.entitlements(account);
+          result = await service.entitlements(account);
           break;
         case 'POST /v1/billing/link': {
           const { code } = await readObject(request);
@@ -51,10 +52,10 @@ export function createApi(service: RoNova) {
           break;
         }
         case 'GET /v1/workspace':
-          result = service.currentWorkspace(account);
+          result = await service.currentWorkspace(account);
           break;
         case 'GET /v1/workspace/revisions':
-          result = service.history(account);
+          result = await service.history(account);
           break;
         case 'POST /v1/workspace/sync': {
           const { notes, baseVersion, data } = await readObject(request, 262_144);
@@ -65,7 +66,7 @@ export function createApi(service: RoNova) {
           } catch {
             throw new RequestError(400, 'Invalid workspace data');
           }
-          result = service.sync(account, baseVersion, workspace);
+          result = await service.sync(account, baseVersion, workspace);
           break;
         }
         case 'POST /v1/workspace/restore': {
@@ -73,18 +74,18 @@ export function createApi(service: RoNova) {
           if (!revisionNumber(version) || version === 0 || !revisionNumber(baseVersion)) {
             throw new RequestError(400, 'Invalid revision');
           }
-          result = service.restore(account, version, baseVersion);
+          result = await service.restore(account, version, baseVersion);
           break;
         }
         case 'POST /v1/account/revoke-sessions':
-          service.revokeSessions(account);
+          await service.revokeSessions(account);
           response.statusCode = 204;
           return response.end();
         case 'POST /v1/account/export':
-          result = service.export(account);
+          result = await service.export(account);
           break;
         case 'DELETE /v1/account':
-          service.delete(account);
+          await service.delete(account);
           response.statusCode = 204;
           return response.end();
         default:

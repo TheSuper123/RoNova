@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { getEntitlements, validatePatronage } from './subscriptions.ts';
 import { DatabaseSync } from 'node:sqlite';
 import type { Workspace } from '../../packages/shared/workspace.ts';
 import type { Patronage, PatroniteAdapter } from './patronite.ts';
@@ -68,23 +69,7 @@ export class RoNova {
 
   private async readPatronage(patronId: string) {
     const snapshot = await this.adapter.readPatronage(patronId);
-    if (snapshot.patronId !== patronId || snapshot.profile !== this.profile
-      || !Number.isSafeInteger(snapshot.version) || snapshot.version < 0
-      || !['enabled', 'cancelled'].includes(snapshot.renewal) || !Array.isArray(snapshot.payments)) {
-      throw new Error('Invalid patronage snapshot');
-    }
-    const ids = new Set<string>();
-    for (const payment of snapshot.payments) {
-      if (typeof payment.id !== 'string' || !payment.id || ids.has(payment.id)
-        || typeof payment.tier !== 'string' || !payment.tier
-        || !['pending', 'paid', 'refunded'].includes(payment.state)
-        || !Number.isSafeInteger(payment.startsAt) || !Number.isSafeInteger(payment.endsAt)
-        || payment.startsAt < 0 || payment.startsAt >= payment.endsAt) {
-        throw new Error('Invalid payment snapshot');
-      }
-      ids.add(payment.id);
-    }
-    return snapshot;
+    return validatePatronage(snapshot, patronId, this.profile);
   }
 
   async link(accountId: string, code: string) {
@@ -127,14 +112,7 @@ export class RoNova {
 
   entitlements(accountId: string) {
     const row = this.db.prepare('SELECT snapshot FROM patronages WHERE account_id = ?').get(accountId);
-    if (!row) return { linked: false, pro: false, validUntil: null, renewal: null };
-    const snapshot = JSON.parse(String(row.snapshot)) as Patronage;
-    const now = this.now();
-    const active = snapshot.payments.filter((payment) =>
-      payment.state === 'paid' && payment.tier === this.tier
-      && payment.startsAt <= now && now < payment.endsAt);
-    const validUntil = active.reduce((latest, payment) => Math.max(latest, payment.endsAt), 0);
-    return { linked: true, pro: active.length > 0, validUntil: validUntil || null, renewal: snapshot.renewal };
+    return getEntitlements(row ? JSON.parse(String(row.snapshot)) as Patronage : undefined, this.tier, this.now());
   }
 
   private requirePro(accountId: string) {

@@ -67,3 +67,9 @@
 
 - Własna lista z etykietami, kosztami wpisanymi ręcznie, budżetem i odnośnikami do oficjalnych kart. Brak ceny jest oddzielony od zera i widoczny przy kalkulacji. Moduł nie wykonuje transakcji ani nie pobiera cen.
 - Dziewiętnaście testów, build WXT i kontrola manifestu przeszły. Alerty cenowe pozostają zależne od autoryzacji źródła.
+
+## PostgreSQL
+
+- Migracje tworzą konta, sesje, patronaty i rewizje, z RLS oraz osobną rolą aplikacji. Transakcje ustawiają tożsamość z uwierzytelnionej sesji. Zapis rewizji blokuje wiersz konta przed sprawdzeniem wersji.
+- HTTP obsługuje adapter SQLite i PostgreSQL. Dodano lokalny launcher z klientem pg i symulacją płatności, testy migracji i RLS w rzeczywistym silniku PostgreSQL uruchomionym przez PGlite. Nie testowano połączenia do osobnego serwera TCP ani wdrożenia zarządzanego.
+- Dwadzieścia testów, typy API i test HTTP panelu przeszły. Uwierzytelnianie produkcyjne, harmonogram chmurowy i konfiguracja infrastruktury pozostają osobnymi zadaniami.

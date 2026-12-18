@@ -36,3 +36,9 @@ W przeglądarce obsługującej rozszerzenia rozpakowane otwórz `chrome://extens
 Zbuduj panel poleceniem `npm run build:web`. W osobnym terminalu uruchom `npm run demo`, a następnie `RONOVA_WEB_DEMO=1 npm run start:web`. Otwórz `http://localhost:3001` i użyj tokenu oraz kodu z procesu demo. Tryb lokalny wymaga dokładnie hosta `localhost:3001`. Dostęp do backendu odbywa się przez serwerową trasę panelu.
 
 `npm run test:web` uruchamia oba procesy po wcześniejszym zbudowaniu panelu i sprawdza sesję, aktywację Pro, zapis, konflikt oraz unieważnienie sesji. Zatrzymaj własne procesy demo przed testem, aby zwolnić porty 3000 i 3001.
+
+## PostgreSQL
+
+API ma też adapter PostgreSQL. Na osobnej lokalnej bazie zastosuj kolejno migracje z `apps/api/migrations` przez właściciela schematu. Migracja tworzy rolę `ronova_runtime` bez możliwości logowania. Nadaj członkostwo w tej roli osobnemu kontu aplikacji bez uprawnień właściciela i bez `BYPASSRLS`. Następnie ustaw `RONOVA_POSTGRES_URL` z adresem tej lokalnej bazy i uruchom `npm run demo:postgres`. Launcher używa symulowanego adaptera płatności i przy kontrolowanym zakończeniu usuwa utworzone przez siebie konto demo.
+
+Testy wykorzystują lokalny silnik PostgreSQL przez PGlite i wykonują zapytania jako rola aplikacji. Nie potrzeba uruchamiać cudzej bazy ani płatnej usługi.

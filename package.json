@@ -14,15 +14,20 @@
     "test:web": "node scripts/web-smoke.mjs",
     "build:extension": "cd apps/extension && wxt build",
     "typecheck:extension": "cd apps/extension && wxt prepare && tsc -p tsconfig.json",
-    "check:extension": "node scripts/check-extension.mjs"
+    "check:extension": "node scripts/check-extension.mjs",
+    "demo:postgres": "node apps/api/postgres-demo.ts",
+    "typecheck:api": "tsc -p apps/api/tsconfig.json"
   },
   "dependencies": {
     "next": "16.5.3",
+    "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
