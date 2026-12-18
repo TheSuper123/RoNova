@@ -72,3 +72,5 @@ button.danger { color: var(--danger); }
   border: 1px solid var(--border); border-radius: .4rem; background: var(--canvas); color: var(--text); font: inherit; }
 label.checkbox { display: flex; align-items: center; gap: .55rem; }
 label.checkbox input { width: auto; margin: 0; accent-color: var(--accent); }
+.comparison-picker { border: 1px solid var(--border); border-radius: .4rem; max-height: 13rem; overflow: auto; }
+.comparison-picker .checkbox { margin-block: .35rem; }

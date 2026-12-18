@@ -38,13 +38,26 @@ await withDemoServices(async ({ root, token, code }) => {
     await page.getByLabel('Import library backup').setInputFiles({
       name: 'ronova-library.json', mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify({ version: 1, games: [{ id: 'one', title: 'Puzzle Game',
-        url: 'https://www.roblox.com/games/123', tags: ['solo'], note: '', createdAt: '2026-03-01T12:00:00Z' }] })),
+        url: 'https://www.roblox.com/games/123', tags: ['solo'], note: '', createdAt: '2026-03-01T12:00:00Z' },
+        { id: 'two', title: 'Arcade Game', url: 'https://www.roblox.com/games/456', tags: [], note: '',
+          createdAt: '2026-03-01T12:00:00Z' }] })),
     });
     await page.getByText('Library saved to workspace.').waitFor();
     await page.getByRole('link', { name: 'Puzzle Game' }).waitFor();
     const libraryDownload = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export library backup' }).click();
     assert.equal((await libraryDownload).suggestedFilename(), 'ronova-library.json');
+    await page.getByRole('checkbox', { name: 'Puzzle Game' }).check();
+    await page.getByRole('checkbox', { name: 'Arcade Game' }).check();
+    await page.getByLabel('Comparison name').fill('Weekend shortlist');
+    await page.getByRole('button', { name: 'Save comparison' }).click();
+    await page.getByText('Weekend shortlist').waitFor();
+    await page.getByLabel('Matching tag').fill('solo');
+    await page.getByLabel('Target collection').fill('Quiet games');
+    await page.getByRole('button', { name: 'Save collection rule' }).click();
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.getByRole('button', { name: 'Apply rule (1)' }).click();
+    await page.getByRole('listitem').filter({ hasText: 'Puzzle Game' }).getByText('Quiet games', { exact: false }).waitFor();
     await page.getByLabel('Template title').fill('Review checklist');
     await page.getByLabel('Template text').fill('Write review notes');
     await page.getByRole('button', { name: 'Save template' }).click();

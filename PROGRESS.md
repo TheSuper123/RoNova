@@ -171,3 +171,8 @@
 
 - Dodano skan axe-core dla kryteriów WCAG 2.0 i 2.1 poziomu A/AA na ekranie logowania, panelu Pro, stronie prywatności oraz w bibliotece i jasnym panelu wyglądu rozszerzenia.
 - Oba scenariusze Chromium przeszły bez wykrytych naruszeń. Automatyczny skan nie zastępuje testu z czytnikiem ani oznaczenia zgodności.
+
+## Zapisane porównania i reguły kolekcji
+
+- Pro przechowuje nazwane zestawy od dwóch do czterech gier i reguły przypisywania do kolekcji według dokładnego tagu. Reguła pokazuje liczbę zmian i działa po ręcznym zastosowaniu. Reguły omijają archiwum, a zmiany tworzą rewizję workspace.
+- Przeszły 42 testy, build panelu i scenariusz Chromium zapisujący porównanie i stosujący regułę.

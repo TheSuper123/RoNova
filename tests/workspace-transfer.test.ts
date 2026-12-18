@@ -24,3 +24,16 @@ test('appearance profiles synchronize only validated, versionable theme data', a
   assert.throws(() => parseWorkspace({ notes: '', profiles: [profile, profile] }));
   assert.throws(() => parseWorkspace({ notes: '', profiles: [{ ...profile, appearance: { ...defaultAppearance, theme: 'url()' } }] }));
 });
+
+test('saved comparisons avoid duplicate slots and rules preserve unmatched and archived games', async () => {
+  const { assignCollection } = await import('../packages/shared/workspace.ts');
+  const comparison = { id: 'my-comparison', title: 'Weekend', gameIds: ['one', 'two'] };
+  const rule = { id: 'rule', tag: 'Solo', collection: 'Quiet games' };
+  const parsed = parseWorkspace({ notes: '', comparisons: [comparison], collectionRules: [rule] });
+  assert.deepEqual(parsed.comparisons, [comparison]);
+  assert.throws(() => parseWorkspace({ notes: '', comparisons: [{ ...comparison, gameIds: ['one', 'one'] }] }));
+  const one = { id: 'one', title: 'Puzzle', url: 'https://www.roblox.com/games/1', tags: ['solo'], note: '', collection: '' };
+  const two = { ...one, id: 'two', archived: true };
+  const three = { ...one, id: 'three', tags: ['soloist'] };
+  assert.deepEqual(assignCollection([one, two, three], rule), [{ ...one, collection: 'Quiet games' }, two, three]);
+});

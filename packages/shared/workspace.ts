@@ -24,6 +24,8 @@ export type Workspace = {
   games?: SavedGame[];
   templates?: { id: string; title: string; body: string }[];
   profiles?: { id: string; title: string; appearance: Appearance }[];
+  comparisons?: { id: string; title: string; gameIds: string[] }[];
+  collectionRules?: { id: string; tag: string; collection: string }[];
 };
 
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -111,12 +113,48 @@ function profiles(value: unknown): NonNullable<Workspace['profiles']> {
   });
 }
 
+function comparisons(value: unknown): NonNullable<Workspace['comparisons']> {
+  if (!Array.isArray(value) || value.length > 30) throw new Error('Invalid comparisons');
+  const ids = new Set<string>();
+  return value.map((entry) => {
+    if (!record(entry) || !identifier(entry.id) || ids.has(entry.id)
+      || !text(entry.title, 100) || !entry.title.trim() || !Array.isArray(entry.gameIds)
+      || entry.gameIds.length < 2 || entry.gameIds.length > 4 || !entry.gameIds.every(identifier)
+      || new Set(entry.gameIds).size !== entry.gameIds.length) throw new Error('Invalid comparison');
+    ids.add(entry.id);
+    return { id: entry.id, title: entry.title, gameIds: entry.gameIds };
+  });
+}
+
+function collectionRules(value: unknown): NonNullable<Workspace['collectionRules']> {
+  if (!Array.isArray(value) || value.length > 20) throw new Error('Invalid collection rules');
+  const ids = new Set<string>();
+  return value.map((entry) => {
+    if (!record(entry) || !identifier(entry.id) || ids.has(entry.id)
+      || !text(entry.tag, 60) || !entry.tag.trim() || !text(entry.collection, 60) || !entry.collection.trim()) {
+      throw new Error('Invalid collection rule');
+    }
+    ids.add(entry.id);
+    return { id: entry.id, tag: entry.tag.trim(), collection: entry.collection.trim() };
+  });
+}
+
+export function assignCollection(games: SavedGame[], rule: { tag: string; collection: string }) {
+  const match = rule.tag.trim().toLowerCase();
+  const collection = rule.collection.trim();
+  if (!match || !collection || match.length > 60 || collection.length > 60) throw new Error('Invalid collection rule');
+  return games.map((game) => !game.archived && game.tags.some((tag) => tag.trim().toLowerCase() === match)
+    ? { ...game, collection } : game);
+}
+
 export function parseWorkspace(value: unknown): Workspace {
   if (!record(value) || !text(value.notes, 10_000)) throw new Error('Invalid workspace');
   const output: Workspace = { notes: value.notes };
   if (value.games !== undefined) output.games = games(value.games);
   if (value.templates !== undefined) output.templates = templates(value.templates);
   if (value.profiles !== undefined) output.profiles = profiles(value.profiles);
+  if (value.comparisons !== undefined) output.comparisons = comparisons(value.comparisons);
+  if (value.collectionRules !== undefined) output.collectionRules = collectionRules(value.collectionRules);
   return output;
 }
 

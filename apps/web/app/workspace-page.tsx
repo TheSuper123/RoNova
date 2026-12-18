@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import OrganizationPanel from './organization-panel';
 import ProfilesPanel from './profiles-panel';
 import TemplatesPanel from './templates-panel';
 import LibraryPanel, { downloadJson } from './library-panel';
@@ -115,7 +116,7 @@ export default function WorkspacePage({ mode, signInFailed }: { mode: "demo" | "
         <a href="#account">Account</a>
         <a href="/about">About RoNova</a>
         <a href="/privacy">Privacy</a>
-        {plan?.pro && <><a href="#templates">Private templates</a><a href="#history">Revision history</a></>}
+        {plan?.pro && <><a href="#organize">Organize</a><a href="#templates">Private templates</a><a href="#history">Revision history</a></>}
       </nav>
       {mode === "demo" && <p className="muted">Local demo · Simulated Patronite</p>}
     </aside>
@@ -156,6 +157,13 @@ export default function WorkspacePage({ mode, signInFailed }: { mode: "demo" | "
               data: { ...current.data, games, notes } }));
             setHistory([]);
             setMessage('Library saved to workspace.');
+          })} />}
+        {plan.pro && <OrganizationPanel data={current.data} busy={busy} onSave={(changes) =>
+          perform(async () => {
+            show(await request<Revision>('sync', 'POST', { baseVersion: current.version,
+              data: { ...current.data, ...changes, notes } }));
+            setHistory([]);
+            setMessage('Organization changes saved.');
           })} />}
         {plan.pro && <TemplatesPanel templates={current.data.templates ?? []} busy={busy} onSave={(templates) =>
           perform(async () => {
