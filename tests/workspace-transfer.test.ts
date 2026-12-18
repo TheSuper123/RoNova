@@ -15,3 +15,12 @@ test('workspace transfers preserve Passport fields and remain valid extension ba
   assert.equal(roundTrip.createdAt, game.createdAt);
   assert.throws(() => parseWorkspace({ notes: '', games: [{ ...games[0], favorite: 'yes' }] }));
 });
+
+test('appearance profiles synchronize only validated, versionable theme data', async () => {
+  const { defaultAppearance } = await import('../packages/shared/appearance.ts');
+  const profile = { id: 'my-theme', title: 'Focus', appearance: { ...defaultAppearance, focus: true, extra: 'ignored' } };
+  const expected = { id: 'my-theme', title: 'Focus', appearance: { ...defaultAppearance, focus: true } };
+  assert.deepEqual(parseWorkspace({ notes: '', profiles: [profile] }).profiles, [expected]);
+  assert.throws(() => parseWorkspace({ notes: '', profiles: [profile, profile] }));
+  assert.throws(() => parseWorkspace({ notes: '', profiles: [{ ...profile, appearance: { ...defaultAppearance, theme: 'url()' } }] }));
+});

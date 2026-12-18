@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import ProfilesPanel from './profiles-panel';
 import TemplatesPanel from './templates-panel';
 import LibraryPanel, { downloadJson } from './library-panel';
 import type { Workspace } from '../../../packages/shared/workspace';
@@ -171,6 +172,13 @@ export default function WorkspacePage({ mode, signInFailed }: { mode: "demo" | "
             setNotes(next);
             document.querySelector<HTMLTextAreaElement>('#workspace-note')?.focus();
           }} />}
+        {plan.pro && <ProfilesPanel profiles={current.data.profiles ?? []} busy={busy} onSave={(profiles) =>
+          perform(async () => {
+            show(await request<Revision>('sync', 'POST', { baseVersion: current.version,
+              data: { ...current.data, profiles, notes } }));
+            setHistory([]);
+            setMessage('Appearance profiles saved.');
+          })} />}
         <section className="panel" id="account">
           <h2>Account</h2>
           {plan.linked ? <p>{plan.pro ? `Pro active until ${new Date(plan.validUntil!).toLocaleString()}`

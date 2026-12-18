@@ -1,23 +1,4 @@
-export const defaultAppearance = Object.freeze({
-  theme: 'system', scale: 'normal', density: 'comfortable', focus: false, contrast: false, discover: true,
-});
-
-export function validateAppearance(value) {
-  if (!value || typeof value !== 'object' || Array.isArray(value)
-    || !['system', 'light', 'dark'].includes(value.theme)
-    || !['normal', 'large', 'largest'].includes(value.scale)
-    || !['comfortable', 'compact'].includes(value.density)
-    || ['focus', 'contrast', 'discover'].some((key) => typeof value[key] !== 'boolean')) {
-    throw new Error('Invalid appearance settings.');
-  }
-  return Object.fromEntries(Object.keys(defaultAppearance).map((key) => [key, value[key]]));
-}
-
-export function importAppearance(raw) {
-  const bundle = JSON.parse(raw);
-  if (!bundle || bundle.version !== 1) throw new Error('Unsupported settings version.');
-  return validateAppearance(bundle.appearance);
-}
+export { defaultAppearance, importAppearance, validateAppearance } from '../../packages/shared/appearance.ts';
 
 export function classifyLink(value) {
   let link;

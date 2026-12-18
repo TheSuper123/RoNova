@@ -46,6 +46,13 @@ await withDemoServices(async ({ root, token, code }) => {
     await page.getByText('Templates saved to workspace.').waitFor();
     await page.getByRole('button', { name: 'Use in note' }).click();
     assert.match(await page.getByLabel('Private note').inputValue(), /Write review notes/);
+    await page.getByLabel('Profile name').fill('Evening mode');
+    await page.getByLabel('Profile theme').selectOption('dark');
+    await page.getByRole('button', { name: 'Save profile' }).click();
+    await page.getByText('Appearance profiles saved.').waitFor();
+    const profileDownload = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export profile' }).click();
+    assert.equal((await profileDownload).suggestedFilename(), 'ronova-appearance.json');
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export account' }).click();
     assert.equal((await download).suggestedFilename(), 'ronova-account.json');

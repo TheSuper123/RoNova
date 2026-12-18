@@ -12,7 +12,7 @@ export default function Privacy() {
       <p>You can optionally grant desktop notifications. In builds configured for sync, you can separately grant access to the configured RoNova host. The extension has no access to Roblox cookies, passwords or purchase forms.</p>
     </section>
     <section className="panel"><h2>Data in your workspace</h2>
-      <p>If you enable synchronization or import a backup in the web workspace, RoNova stores the library you send. The workspace also stores notes and templates you save directly. The most recent 50 revisions stay available for restoration.</p>
+      <p>If you enable synchronization or import a backup in the web workspace, RoNova stores the library you send. The workspace also stores notes, appearance profiles and templates you save directly. The most recent 50 revisions stay available for restoration.</p>
       <p>Server bookmarks, the local journal, market plans and creator projects stay on the device. Signing in through a configured identity provider uses its issuer and account identifier to link your workspace.</p>
     </section>
     <section className="panel"><h2>Export or delete your data</h2>

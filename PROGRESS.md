@@ -161,3 +161,8 @@
 
 - Użytkownik może zmieniać kolejność i widoczność opcjonalnych modułów. Tryb bezpieczny ukrywa narzędzia pracujące z zewnętrznymi linkami lub danymi i wstrzymuje synchronizację. Podstawowe ustawienia i Shield są zawsze dostępne.
 - Przeszło 40 testów, oba warianty budowy oraz scenariusze Chromium panelu i synchronizacji z symulacją magazynu. Shield aktualizuje listę uprawnień po przyznaniu lub cofnięciu.
+
+## Profile wyglądu Pro
+
+- Ustawienia wyglądu mają wspólną walidację po stronie rozszerzenia i backendu. Panel Pro zapisuje nazwane profile, udostępnia je w wersjach workspace i importuje/eksportuje taki sam plik jak rozszerzenie. Automatyczna synchronizacja urządzenia nadal obejmuje bibliotekę.
+- Przeszło 41 testów, build obu aplikacji i test Chromium zapisania i pobrania profilu.

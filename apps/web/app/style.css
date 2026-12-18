@@ -67,3 +67,8 @@ button.danger { color: var(--danger); }
 .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
 .plan-grid section, .plan-grid article { margin: 0; }
 .marketing footer { color: var(--muted); margin-block: 1.5rem 2rem; }
+.profile-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .75rem; }
+.profile-fields select { width: 100%; display: block; margin-top: .35rem; padding: .65rem;
+  border: 1px solid var(--border); border-radius: .4rem; background: var(--canvas); color: var(--text); font: inherit; }
+label.checkbox { display: flex; align-items: center; gap: .55rem; }
+label.checkbox input { width: auto; margin: 0; accent-color: var(--accent); }

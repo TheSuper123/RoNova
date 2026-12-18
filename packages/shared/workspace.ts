@@ -1,3 +1,5 @@
+import { validateAppearance, type Appearance } from './appearance.ts';
+
 export type SavedGame = {
   id: string;
   title: string;
@@ -21,6 +23,7 @@ export type Workspace = {
   notes: string;
   games?: SavedGame[];
   templates?: { id: string; title: string; body: string }[];
+  profiles?: { id: string; title: string; appearance: Appearance }[];
 };
 
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -97,11 +100,23 @@ function templates(value: unknown): NonNullable<Workspace['templates']> {
   });
 }
 
+function profiles(value: unknown): NonNullable<Workspace['profiles']> {
+  if (!Array.isArray(value) || value.length > 10) throw new Error('Invalid appearance profiles');
+  const ids = new Set<string>();
+  return value.map((profile) => {
+    if (!record(profile) || !identifier(profile.id) || ids.has(profile.id)
+      || !text(profile.title, 100) || !profile.title.trim()) throw new Error('Invalid appearance profile');
+    ids.add(profile.id);
+    return { id: profile.id, title: profile.title, appearance: validateAppearance(profile.appearance) };
+  });
+}
+
 export function parseWorkspace(value: unknown): Workspace {
   if (!record(value) || !text(value.notes, 10_000)) throw new Error('Invalid workspace');
   const output: Workspace = { notes: value.notes };
   if (value.games !== undefined) output.games = games(value.games);
   if (value.templates !== undefined) output.templates = templates(value.templates);
+  if (value.profiles !== undefined) output.profiles = profiles(value.profiles);
   return output;
 }
 
