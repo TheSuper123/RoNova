@@ -83,3 +83,8 @@
 
 - Import lokalnych obserwacji udostępnionych przez użytkownika, okresy 24h/7d/30d/90d, ostatni pomiar, zmiana bezwzględna i procent, pokrycie okresu, sygnalizacja luk i wykres ostatnich próbek. Ranking wzrostu wymaga co najmniej trzech pomiarów.
 - Przeszło 21 testów i build rozszerzenia. Brak automatycznego źródła, retencji chmurowej i alertów o cudzych grach. Dane nie wychodzą poza lokalny magazyn.
+
+## Nova Creator
+
+- Prywatne lokalne projekty, notatki, daty planowanej premiery, edycja i odhaczanie list oraz eksport. Integracja Open Cloud nadal wymaga zatwierdzenia aplikacji, zakresów i źródła.
+- Przeszły 22 testy, build i weryfikacja rozszerzenia.

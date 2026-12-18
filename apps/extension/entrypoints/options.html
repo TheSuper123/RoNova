@@ -17,6 +17,7 @@
         <a href="#discover" id="discover-nav">Discover</a>
         <a href="#planner">Planner</a>
         <a href="#radar">Radar</a>
+        <a href="#creator">Creator</a>
         <a href="#market">Market planner</a>
         <a href="#appearance">Appearance</a>
         <a href="#shield">Shield</a>
@@ -119,6 +120,25 @@
       <button class="secondary" type="button" id="radar-clear">Clear observations</button>
       <p role="status" id="radar-status"></p>
       <ul id="radar-results"></ul>
+    </section>
+    <section id="creator" aria-labelledby="creator-title">
+      <h2 id="creator-title">Creator projects</h2>
+      <p>Track personal release plans and checklist progress on this device.</p>
+      <form id="project-form">
+        <div class="fields">
+          <label>Project title <input name="title" maxlength="120" required></label>
+          <label>Planned release <input name="release" type="date"></label>
+        </div>
+        <label>Private notes <textarea name="notes" maxlength="2000"></textarea></label>
+        <label>Checklist, one item per line <textarea name="tasks" maxlength="5000"></textarea></label>
+        <div class="actions">
+          <button type="submit">Add project</button>
+          <button type="button" class="secondary" id="cancel-project" hidden>Cancel edit</button>
+        </div>
+      </form>
+      <p id="creator-status" role="status"></p>
+      <ul id="projects"></ul>
+      <button type="button" class="secondary" id="export-projects">Export projects</button>
     </section>
     <section id="market" aria-labelledby="market-title">
       <h2 id="market-title">Market planner</h2>
