@@ -7,11 +7,11 @@ export function activeSection(hash, discoverEnabled) {
 
 export function initNavigation() {
   const links = [...document.querySelectorAll('nav a[href^="#"]')];
-  const discoverLink = document.querySelector('#discover-nav');
   const label = document.querySelector('#workspace-title');
 
   function render() {
-    const active = activeSection(location.hash, !discoverLink.hidden);
+    const candidate = activeSection(location.hash, true);
+    const active = links.find((link) => link.hash === '#' + candidate)?.hidden ? 'library' : candidate;
     for (const link of links) {
       if (link.hash === '#' + active) {
         link.setAttribute('aria-current', 'page');
@@ -25,6 +25,6 @@ export function initNavigation() {
 
   window.addEventListener('hashchange', render);
   document.addEventListener('ronova-language', render);
-  new MutationObserver(render).observe(discoverLink, { attributes: true, attributeFilter: ['hidden'] });
+  document.addEventListener('ronova-modules', render);
   render();
 }

@@ -53,6 +53,10 @@ try {
   await page.getByLabel('Theme').selectOption('light');
   await page.getByText('Appearance updated.').waitFor();
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+  await page.getByLabel('Safe mode').check();
+  await page.getByRole('link', { name: 'Radar', exact: true }).waitFor({ state: 'hidden' });
+  await page.getByLabel('Safe mode').uncheck();
+  await page.getByRole('link', { name: 'Radar', exact: true }).waitFor();
   await page.getByLabel('Focus mode').check();
   await page.getByRole('link', { name: 'Discover', exact: true }).waitFor({ state: 'hidden' });
   await page.getByRole('link', { name: 'Shield' }).click();

@@ -1,3 +1,4 @@
+import { initModules } from './modules-ui.js';
 import { initCore } from './core-ui.js';
 import { initLocale, t } from './locale.js';
 import { initSync } from './sync-ui.js';
@@ -30,6 +31,7 @@ let editing = null;
 const renderDiscover = initDiscover(() => games);
 initSettings();
 initNavigation();
+initModules();
 initSync();
 initPlanner();
 initMarket();

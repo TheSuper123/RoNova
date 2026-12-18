@@ -2,6 +2,7 @@ import { connectSync, disconnectSync, runSync, syncKey, syncOrigin } from './syn
 
 const labels = {
   pending: 'Waiting to sync.',
+  paused: 'Synchronization is paused in safe mode.',
   synced: 'Library synchronized.',
   conflict: 'The cloud and this device both have different changes. Choose which library to keep.',
   expired: 'This token expired or was revoked. Create a new token from your RoNova account.',

@@ -22,7 +22,6 @@ export function downloadJson(filename, data) {
 export function initSettings() {
   const form = document.querySelector('#appearance-form');
   const message = document.querySelector('#appearance-message');
-  const nav = document.querySelector('#discover-nav');
   let appearance = defaultAppearance;
 
   function apply(next) {
@@ -33,7 +32,6 @@ export function initSettings() {
       else input.value = value;
       document.documentElement.dataset[field] = String(value);
     }
-    nav.hidden = !next.discover || next.focus;
   }
 
   async function save(next) {
@@ -76,10 +74,15 @@ export function initSettings() {
     document.querySelector('#link-result').textContent = verdicts[classifyLink(address)];
   });
   const granted = document.querySelector('#granted-permissions');
-  chrome.permissions.getAll().then(({ permissions, origins }) => {
-    const names = [...(permissions ?? []), ...(origins ?? [])];
-    granted.textContent = names.length ? names.join(', ') : 'None';
-  }).catch(() => { granted.textContent = 'Permission details unavailable.'; });
+  function refreshPermissions() {
+    void chrome.permissions.getAll().then(({ permissions, origins }) => {
+      const names = [...(permissions ?? []), ...(origins ?? [])];
+      granted.textContent = names.length ? names.join(', ') : 'None';
+    }).catch(() => { granted.textContent = 'Permission details unavailable.'; });
+  }
+  refreshPermissions();
+  chrome.permissions.onAdded?.addListener(refreshPermissions);
+  chrome.permissions.onRemoved?.addListener(refreshPermissions);
 
   chrome.storage.local.get(key).then((data) => {
     if (data[key]) apply(validateAppearance(data[key]));

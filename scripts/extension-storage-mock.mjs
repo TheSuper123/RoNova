@@ -16,7 +16,8 @@ export async function mockExtensionStorage(page) {
     Object.assign(window.chrome, {
       storage: {
         local: {
-          get: async (key) => ({ [key]: JSON.parse(localStorage.getItem(key) ?? 'null') }),
+          get: async (keys) => Object.fromEntries((Array.isArray(keys) ? keys : [keys])
+            .map((key) => [key, JSON.parse(localStorage.getItem(key) ?? 'null')])),
           set: async (values) => change(values),
           remove: async (key) => change({ [key]: undefined }),
         },

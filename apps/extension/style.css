@@ -79,3 +79,5 @@ meter { display: block; width: 100%; }
   .workspace-sidebar .brand { margin-bottom: .75rem; }
   .workspace-sidebar nav { display: flex; margin: 0; }
 }
+#module-order li { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+#module-order label { flex: 1 1 9rem; }

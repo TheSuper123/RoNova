@@ -229,6 +229,12 @@
         <label>Import appearance <input type="file" id="import-appearance" accept=".json,application/json"></label>
       </form>
       <p id="appearance-message" role="status"></p>
+      <h3>Workspace modules</h3>
+      <label><input id="module-safe" type="checkbox"> Safe mode</label>
+      <p>Safe mode pauses synchronization and hides tools for external links and source data.</p>
+      <ol id="module-order"></ol>
+      <button id="reset-modules" type="button" class="secondary">Reset module layout</button>
+      <p id="module-status" role="status"></p>
     </section>
     <section id="shield" data-workspace-page="shield" aria-labelledby="privacy-title">
       <h2 id="privacy-title">Nova Shield</h2>

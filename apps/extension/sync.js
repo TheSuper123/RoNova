@@ -1,3 +1,4 @@
+import { modulesKey } from './modules.js';
 import { canonicalLibrary, syncDecision } from './sync-model.js';
 import { browser } from 'wxt/browser';
 
@@ -45,9 +46,13 @@ export async function disconnectSync() {
 export async function runSync(resolution) {
   if (!syncOrigin) return;
   await navigator.locks.request(syncKey, async () => {
-    const stored = await browser.storage.local.get(syncKey);
+    const stored = await browser.storage.local.get([syncKey, modulesKey]);
     const connection = stored[syncKey];
     if (!connection?.token) return;
+    if (stored[modulesKey]?.safe) {
+      if (connection.status !== 'paused') await browser.storage.local.set({ [syncKey]: { ...connection, status: 'paused' } });
+      return;
+    }
     let status = 'synced';
     try {
       const remote = await syncFetch(connection.token, 'GET');

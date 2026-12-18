@@ -1,5 +1,6 @@
 import { defineBackground } from 'wxt/utils/define-background';
 import { browser } from 'wxt/browser';
+import { modulesKey } from '../modules.js';
 import { runSync, syncKey, syncOrigin } from '../sync.js';
 import { completeDue, reminderPrefix, remindersKey } from '../reminders.js';
 
@@ -52,6 +53,7 @@ export default defineBackground(() => {
   browser.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
     if (changes[remindersKey]) refresh();
+    if (syncOrigin && changes[modulesKey]) void runSync().catch(console.error);
     if (changes[syncKey]?.newValue?.token !== changes[syncKey]?.oldValue?.token) setupSync();
     if (syncOrigin && changes['library.v1']) {
       void browser.storage.local.get(syncKey).then((data) => {

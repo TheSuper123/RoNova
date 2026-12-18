@@ -156,3 +156,8 @@
 
 - Dodano oficjalne skróty Roblox, własne odnośniki HTTPS z walidacją i konfigurowalną komendę otwarcia panelu bez wymuszania skrótu przeglądarki. Widok pomocy pokazuje wersję i eksportuje diagnostykę złożoną tylko z wersji, języka i uprawnień.
 - Przeszło 39 testów, build WXT i test Chromium z zapisaniem własnego skrótu oraz pobraniem diagnostyki. Uruchomienie komendy MV3 czeka na środowisko testowe z instalacją rozszerzenia.
+
+## Kolejność modułów i tryb bezpieczny
+
+- Użytkownik może zmieniać kolejność i widoczność opcjonalnych modułów. Tryb bezpieczny ukrywa narzędzia pracujące z zewnętrznymi linkami lub danymi i wstrzymuje synchronizację. Podstawowe ustawienia i Shield są zawsze dostępne.
+- Przeszło 40 testów, oba warianty budowy oraz scenariusze Chromium panelu i synchronizacji z symulacją magazynu. Shield aktualizuje listę uprawnień po przyznaniu lub cofnięciu.
