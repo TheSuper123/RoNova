@@ -78,3 +78,8 @@
 
 - Playwright z lokalnym Chromium potwierdził panel w wąskim widoku, logowanie, powiązanie patronatu, zapis i przywrócenie rewizji, pobranie danych, unieważnienie sesji i brak błędów JavaScript. Wpis zawierający znaki HTML pozostał zwykłym tekstem.
 - Test HTTP i Chromium przeszły. Test nie wymagał instalacji rozszerzenia w zarządzanym Chromium.
+
+## Game Radar na własnych danych
+
+- Import lokalnych obserwacji udostępnionych przez użytkownika, okresy 24h/7d/30d/90d, ostatni pomiar, zmiana bezwzględna i procent, pokrycie okresu, sygnalizacja luk i wykres ostatnich próbek. Ranking wzrostu wymaga co najmniej trzech pomiarów.
+- Przeszło 21 testów i build rozszerzenia. Brak automatycznego źródła, retencji chmurowej i alertów o cudzych grach. Dane nie wychodzą poza lokalny magazyn.

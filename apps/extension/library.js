@@ -1,3 +1,4 @@
+import { initRadar } from './radar-ui.js';
 import { initMarket } from './market-ui.js';
 import { parseLibraryBackup } from './library-backup.js';
 import { initPlanner } from './planner-ui.js';
@@ -21,6 +22,7 @@ const renderDiscover = initDiscover(() => games);
 initSettings();
 initPlanner();
 initMarket();
+initRadar();
 
 async function load() {
   const data = await chrome.storage.local.get(key);

@@ -16,6 +16,7 @@
         <a href="#library">Library</a>
         <a href="#discover" id="discover-nav">Discover</a>
         <a href="#planner">Planner</a>
+        <a href="#radar">Radar</a>
         <a href="#market">Market planner</a>
         <a href="#appearance">Appearance</a>
         <a href="#shield">Shield</a>
@@ -104,6 +105,20 @@
       </form>
       <p id="planner-status" role="status"></p>
       <ul id="journal"></ul>
+    </section>
+    <section id="radar" aria-labelledby="radar-title">
+      <h2 id="radar-title">Game Radar</h2>
+      <p>Compare trends in measurements you own or have permission to use. Imports stay on this device.</p>
+      <details>
+        <summary>JSON import format</summary>
+        <pre>{"version":1,"projects":[{"name":"My game","samples":[{"at":"2026-03-01T10:00:00Z","players":18}]}]}</pre>
+      </details>
+      <label><input id="radar-rights" type="checkbox"> I can use these observations</label>
+      <label>Import observations <input type="file" id="radar-input" accept=".json,application/json"></label>
+      <label>Period <select id="radar-range"><option>24h</option><option selected>7d</option><option>30d</option><option>90d</option></select></label>
+      <button class="secondary" type="button" id="radar-clear">Clear observations</button>
+      <p role="status" id="radar-status"></p>
+      <ul id="radar-results"></ul>
     </section>
     <section id="market" aria-labelledby="market-title">
       <h2 id="market-title">Market planner</h2>
