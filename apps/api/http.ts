@@ -1,7 +1,8 @@
 import { createServer, type IncomingMessage } from 'node:http';
+import { parseWorkspace, type Workspace } from '../../packages/shared/workspace.ts';
 import { RequestError, type RoNova } from './service.ts';
 
-async function readObject(request: IncomingMessage): Promise<Record<string, unknown>> {
+async function readObject(request: IncomingMessage, limit = 32_768): Promise<Record<string, unknown>> {
   if (request.headers['content-type']?.split(';')[0] !== 'application/json') {
     throw new RequestError(415, 'Expected application/json');
   }
@@ -10,7 +11,7 @@ async function readObject(request: IncomingMessage): Promise<Record<string, unkn
   // Preserve the connection until the server can send an error response.
   for await (const chunk of request.iterator({ destroyOnReturn: false })) {
     size += chunk.length;
-    if (size > 32_768) throw new RequestError(413, 'Request too large');
+    if (size > limit) throw new RequestError(413, 'Request too large');
     chunks.push(chunk);
   }
   try {
@@ -20,6 +21,10 @@ async function readObject(request: IncomingMessage): Promise<Record<string, unkn
     // All invalid JSON bodies receive the same response.
   }
   throw new RequestError(400, 'Expected a JSON object');
+}
+
+function revisionNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
 export function createApi(service: RoNova) {
@@ -45,18 +50,36 @@ export function createApi(service: RoNova) {
           result = await service.link(account, code);
           break;
         }
+        case 'GET /v1/workspace':
+          result = service.currentWorkspace(account);
+          break;
         case 'GET /v1/workspace/revisions':
           result = service.history(account);
           break;
         case 'POST /v1/workspace/sync': {
-          const { notes, baseVersion } = await readObject(request);
-          if (typeof notes !== 'string' || notes.length > 10_000 ||
-            typeof baseVersion !== 'number' || !Number.isSafeInteger(baseVersion) || baseVersion < 0) {
-            throw new RequestError(400, 'Invalid notes or base revision');
+          const { notes, baseVersion, data } = await readObject(request, 262_144);
+          if (!revisionNumber(baseVersion)) throw new RequestError(400, 'Invalid base revision');
+          let workspace: Workspace;
+          try {
+            workspace = parseWorkspace(data === undefined ? { notes } : data);
+          } catch {
+            throw new RequestError(400, 'Invalid workspace data');
           }
-          result = service.sync(account, baseVersion, notes);
+          result = service.sync(account, baseVersion, workspace);
           break;
         }
+        case 'POST /v1/workspace/restore': {
+          const { version, baseVersion } = await readObject(request);
+          if (!revisionNumber(version) || version === 0 || !revisionNumber(baseVersion)) {
+            throw new RequestError(400, 'Invalid revision');
+          }
+          result = service.restore(account, version, baseVersion);
+          break;
+        }
+        case 'POST /v1/account/revoke-sessions':
+          service.revokeSessions(account);
+          response.statusCode = 204;
+          return response.end();
         case 'POST /v1/account/export':
           result = service.export(account);
           break;

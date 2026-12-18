@@ -35,3 +35,9 @@
 
 - Nawigacja do sekcji panelu, motyw systemowy/jasny/ciemny, dwie większe skale tekstu, gęstość, kontrast, skupienie i przełącznik Discover. Import i eksport ustawień używa walidowanego JSON.
 - Shield odczytuje przyznane uprawnienia rozszerzenia i klasyfikuje linki bez otwierania adresu. Dwanaście testów automatycznych przeszło.
+
+## Synchronizacja Pro
+
+- Dodano strukturę workspace z kolekcją przy wpisie, prywatnymi notatkami i szablonami. Backend waliduje rozmiary, postać adresów i unikalne identyfikatory. Zachowano zapis starszego klienta z samym polem notes.
+- Endpoint odczytu bieżącej wersji i przywracanie do nowej rewizji, z kontrolą wersji i uprawnienia. Dodano unieważnienie wszystkich sesji danego konta.
+- Trzynaście testów przeszło, w tym odtworzenie wersji, konflikt i izolacja sesji.

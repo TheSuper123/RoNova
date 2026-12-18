@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
+import type { Workspace } from '../../packages/shared/workspace.ts';
 import type { Patronage, PatroniteAdapter } from './patronite.ts';
 
 export class RequestError extends Error {
@@ -150,14 +151,33 @@ export class RoNova {
     return this.revisions(accountId);
   }
 
-  sync(accountId: string, baseVersion: number, notes: string) {
+  currentWorkspace(accountId: string) {
+    this.requirePro(accountId);
+    const row = this.db.prepare('SELECT version, data FROM revisions WHERE account_id = ? ORDER BY version DESC LIMIT 1')
+      .get(accountId);
+    return row ? { version: Number(row.version), data: JSON.parse(String(row.data)) }
+      : { version: 0, data: { notes: '' } };
+  }
+
+  restore(accountId: string, version: number, baseVersion: number) {
+    this.requirePro(accountId);
+    const row = this.db.prepare('SELECT data FROM revisions WHERE account_id = ? AND version = ?')
+      .get(accountId, version);
+    if (!row) throw new RequestError(404, 'Revision not found');
+    return this.sync(accountId, baseVersion, JSON.parse(String(row.data)));
+  }
+
+  revokeSessions(accountId: string) {
+    this.db.prepare('DELETE FROM sessions WHERE account_id = ?').run(accountId);
+  }
+
+  sync(accountId: string, baseVersion: number, data: Workspace) {
     this.db.exec('BEGIN IMMEDIATE');
     try {
       this.requirePro(accountId);
       const current = this.db.prepare('SELECT max(version) AS version FROM revisions WHERE account_id = ?')
         .get(accountId);
       if (Number(current?.version ?? 0) !== baseVersion) throw new RequestError(409, 'Workspace is out of date');
-      const data = { notes };
       this.db.prepare('INSERT INTO revisions VALUES (?, ?, ?)').run(accountId, baseVersion + 1, JSON.stringify(data));
       this.db.exec('COMMIT');
       return { version: baseVersion + 1, data };

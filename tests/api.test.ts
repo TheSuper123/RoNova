@@ -128,3 +128,28 @@ test('invalid provider data does not erase the last confirmed state and valid st
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('structured workspace validates data, restores into a new revision and revokes sessions', async (t) => {
+  const { api, adapter, publish, request, other } = await fixture(t);
+  publish(1, [firstPayment]);
+  await request('/billing/link', 'POST', { code: adapter.issueLink('alice', 'patron') });
+  const game = { id: 'my-game', title: 'Puzzle', url: 'https://www.roblox.com/games/123', tags: ['Solo'],
+    note: '', collection: 'Weekend' };
+  const data = { notes: 'First', games: [game], templates: [{ id: 't1', title: 'Review', body: 'Notes' }] };
+  assert.equal((await request('/workspace/sync', 'POST', {
+    baseVersion: 0, data: { ...data, games: [{ ...game, url: 'javascript:alert(1)' }] },
+  })).status, 400);
+  assert.equal((await request('/workspace/sync', 'POST', { baseVersion: 0, data })).status, 200);
+  assert.equal((await request('/workspace/sync', 'POST', { baseVersion: 1, notes: 'Second' })).status, 200);
+  assert.equal((await request('/workspace/restore', 'POST', { baseVersion: 2, version: 1 }, other)).status, 403);
+  assert.equal((await request('/workspace/restore', 'POST', { baseVersion: 1, version: 1 })).status, 409);
+  assert.deepEqual((await request('/workspace/restore', 'POST', { baseVersion: 2, version: 1 })).data, {
+    version: 3, data,
+  });
+  assert.deepEqual((await request('/workspace')).data, { version: 3, data });
+  const secondSession = api.provisionSession('alice');
+  assert.equal((await request('/account/revoke-sessions', 'POST', undefined, secondSession)).status, 204);
+  assert.equal((await request('/workspace')).status, 401);
+  assert.equal((await request('/workspace', 'GET', undefined, secondSession)).status, 401);
+  assert.equal((await request('/me/entitlements', 'GET', undefined, other)).status, 200);
+});
