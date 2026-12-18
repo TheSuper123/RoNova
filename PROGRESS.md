@@ -166,3 +166,8 @@
 
 - Ustawienia wyglądu mają wspólną walidację po stronie rozszerzenia i backendu. Panel Pro zapisuje nazwane profile, udostępnia je w wersjach workspace i importuje/eksportuje taki sam plik jak rozszerzenie. Automatyczna synchronizacja urządzenia nadal obejmuje bibliotekę.
 - Przeszło 41 testów, build obu aplikacji i test Chromium zapisania i pobrania profilu.
+
+## Automatyczna dostępność
+
+- Dodano skan axe-core dla kryteriów WCAG 2.0 i 2.1 poziomu A/AA na ekranie logowania, panelu Pro, stronie prywatności oraz w bibliotece i jasnym panelu wyglądu rozszerzenia.
+- Oba scenariusze Chromium przeszły bez wykrytych naruszeń. Automatyczny skan nie zastępuje testu z czytnikiem ani oznaczenia zgodności.

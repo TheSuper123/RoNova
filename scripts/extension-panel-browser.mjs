@@ -3,6 +3,7 @@ import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { resolve, extname, sep } from 'node:path';
+import { activateAccessibility, checkAccessibility } from './browser-accessibility.mjs';
 import { chromium } from 'playwright-core';
 import { mockExtensionStorage } from './extension-storage-mock.mjs';
 
@@ -28,9 +29,11 @@ try {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error));
   await mockExtensionStorage(page);
+  await activateAccessibility(page);
   const base = `http://127.0.0.1:${server.address().port}`;
   await page.goto(base + '/options.html');
   await page.getByRole('heading', { name: 'Library', exact: true }).waitFor();
+  await checkAccessibility(page, 'extension library');
   const save = page.getByRole('region', { name: 'Save a game' });
   for (const [id, title, mode] of [[123, 'Puzzle Game', 'coop'], [456, 'Adventure Game', 'solo']]) {
     await save.getByLabel('Title').fill(title);
@@ -53,6 +56,7 @@ try {
   await page.getByLabel('Theme').selectOption('light');
   await page.getByText('Appearance updated.').waitFor();
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+  await checkAccessibility(page, 'extension appearance in light theme');
   await page.getByLabel('Safe mode').check();
   await page.getByRole('link', { name: 'Radar', exact: true }).waitFor({ state: 'hidden' });
   await page.getByLabel('Safe mode').uncheck();

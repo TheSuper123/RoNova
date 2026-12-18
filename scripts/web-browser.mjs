@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { activateAccessibility, checkAccessibility } from './browser-accessibility.mjs';
 import { chromium } from 'playwright-core';
 import { withDemoServices } from './web-fixture.mjs';
 
@@ -9,14 +10,18 @@ await withDemoServices(async ({ root, token, code }) => {
   });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await activateAccessibility(page);
     const exceptions = [];
     page.on('pageerror', (error) => exceptions.push(error));
     await page.goto(root);
     await page.getByRole('heading', { name: 'Your workspace' }).waitFor();
+    await checkAccessibility(page, 'web sign-in');
     await page.getByLabel('Demo token').fill(token);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await page.getByLabel('Simulated Patronite code').fill(code);
     await page.getByRole('button', { name: 'Link patronage' }).click();
+    await page.getByLabel('Private note').waitFor();
+    await checkAccessibility(page, 'web Pro workspace');
     await page.getByLabel('Private note').fill('<b>first note</b>');
     await page.getByRole('button', { name: 'Save note' }).click();
     await page.getByText('Workspace saved.').waitFor();
@@ -69,6 +74,7 @@ await withDemoServices(async ({ root, token, code }) => {
     assert.equal(await page.getByRole('columnheader', { name: 'Pixel Pier' }).count(), 1);
     await page.getByRole('link', { name: 'Privacy' }).click();
     await page.getByRole('heading', { name: 'Data and privacy' }).waitFor();
+    await checkAccessibility(page, 'privacy page');
     assert.deepEqual(exceptions, []);
     console.log('Chromium passed: sign-in, link, editing, revision restore, account export and session revocation.');
   } finally {
