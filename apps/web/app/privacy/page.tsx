@@ -16,7 +16,7 @@ export default function Privacy() {
       <p>Server bookmarks, the local journal, market plans and creator projects stay on the device. Signing in through a configured identity provider uses its issuer and account identifier to link your workspace.</p>
     </section>
     <section className="panel"><h2>Export or delete your data</h2>
-      <p>Use Nova Shield to export or clear the local library. Use Account in the web workspace to export or delete your RoNova account and its server-side workspace. You can unpair extensions without deleting your library.</p>
+      <p>Use Nova Shield to export or clear local data. Private server bookmarks are excluded from the full local export unless you include them. Use Account in the web workspace to export or delete your RoNova account and its server-side workspace. You can unpair extensions without deleting your library.</p>
       <p>Payments and purchases are disabled in this build. The local demo uses simulated Patronite payments only.</p>
     </section>
   </main>;

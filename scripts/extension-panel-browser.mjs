@@ -90,6 +90,15 @@ try {
   await page.getByRole('heading', { name: 'Zapisane gry' }).waitFor();
   await page.getByRole('link', { name: 'Puzzle Game' }).waitFor();
   assert.equal(await page.locator('html').getAttribute('lang'), 'pl');
+  await page.getByRole('link', { name: 'Prywatność' }).click();
+  const localExport = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Eksportuj dane lokalne' }).click();
+  assert.equal((await localExport).suggestedFilename(), 'ronova-local-data.json');
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Usuń dane lokalne' }).click();
+  await page.waitForFunction(() => localStorage.getItem('library.v1') === null);
+  assert.equal(await page.evaluate(() => localStorage.getItem('library.v1')), null);
+  assert.equal(await page.evaluate(() => localStorage.getItem('planner.v1')), null);
   assert.deepEqual(errors, []);
   console.log('Options panel passed in Chromium with mock extension storage: library, Discover, Appearance, Shield and Planner.');
 } finally {

@@ -1,3 +1,4 @@
+import { initLocalData } from './local-data-ui.js';
 import { initModules } from './modules-ui.js';
 import { initCore } from './core-ui.js';
 import { initLocale, t } from './locale.js';
@@ -32,6 +33,7 @@ const renderDiscover = initDiscover(() => games);
 initSettings();
 initNavigation();
 initModules();
+initLocalData();
 initSync();
 initPlanner();
 initMarket();

@@ -19,7 +19,8 @@ export async function mockExtensionStorage(page) {
           get: async (keys) => Object.fromEntries((Array.isArray(keys) ? keys : [keys])
             .map((key) => [key, JSON.parse(localStorage.getItem(key) ?? 'null')])),
           set: async (values) => change(values),
-          remove: async (key) => change({ [key]: undefined }),
+          remove: async (keys) => change(Object.fromEntries((Array.isArray(keys) ? keys : [keys])
+            .map((key) => [key, undefined]))),
         },
         onChanged: { addListener: (listener) => listeners.add(listener) },
       },

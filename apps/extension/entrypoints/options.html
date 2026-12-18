@@ -238,6 +238,14 @@
     </section>
     <section id="shield" data-workspace-page="shield" aria-labelledby="privacy-title">
       <h2 id="privacy-title">Nova Shield</h2>
+      <h3>Local data</h3>
+      <p>Export your local RoNova data or clear it from this device. Your cloud workspace is managed separately.</p>
+      <label><input id="include-server-links" type="checkbox"> Include private server bookmarks in the export</label>
+      <div class="actions">
+        <button id="export-local-data" type="button" class="secondary">Export local data</button>
+        <button id="erase-local-data" type="button" class="secondary">Erase local data</button>
+      </div>
+      <p id="local-data-status" role="status"></p>
       <h3>Library synchronization</h3>
       <form id="sync-form" hidden>
         <label>RoNova sync token <input name="token" type="password" maxlength="43" required autocomplete="off"></label>

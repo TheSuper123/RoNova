@@ -176,3 +176,8 @@
 
 - Pro przechowuje nazwane zestawy od dwóch do czterech gier i reguły przypisywania do kolekcji według dokładnego tagu. Reguła pokazuje liczbę zmian i działa po ręcznym zastosowaniu. Reguły omijają archiwum, a zmiany tworzą rewizję workspace.
 - Przeszły 42 testy, build panelu i scenariusz Chromium zapisujący porównanie i stosujący regułę.
+
+## Eksport i usunięcie danych lokalnych
+
+- Shield eksportuje dane lokalnych modułów bez tokenu synchronizacji. Prywatne linki serwerów są wyłączone domyślnie. Potwierdzone czyszczenie usuwa dane lokalne i odłącza synchronizację, bez zmian danych chmurowych.
+- Przeszły 43 testy, build WXT i scenariusz Chromium pobierający pełny eksport lokalny oraz sprawdzający usunięcie biblioteki i planera.

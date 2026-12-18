@@ -89,6 +89,18 @@ export default Object.freeze({
   Large: 'Duży',
   'Lens & servers': 'Lens i serwery',
   Library: 'Biblioteka',
+  'Local data': 'Dane lokalne',
+  'Export your local RoNova data or clear it from this device. Your cloud workspace is managed separately.':
+    'Wyeksportuj dane lokalne RoNova lub usuń je z tego urządzenia. Danymi w chmurze zarządzasz osobno.',
+  'Include private server bookmarks in the export': 'Uwzględnij prywatne zakładki serwerów w eksporcie',
+  'Export local data': 'Eksportuj dane lokalne',
+  'Erase local data': 'Usuń dane lokalne',
+  'Local data exported.': 'Wyeksportowano dane lokalne.',
+  'Could not export local data.': 'Nie udało się wyeksportować danych lokalnych.',
+  'Delete all RoNova data on this device and disconnect sync? Your cloud workspace will be kept.':
+    'Usunąć wszystkie dane RoNova z tego urządzenia i odłączyć synchronizację? Dane w chmurze pozostaną.',
+  'Local RoNova data removed.': 'Usunięto lokalne dane RoNova.',
+  'Could not remove all local data.': 'Nie udało się usunąć wszystkich danych lokalnych.',
   'Library synchronization': 'Synchronizacja biblioteki',
   'Library · RoNova': 'Biblioteka · RoNova',
   'Library restored.': 'Przywrócono bibliotekę.',
