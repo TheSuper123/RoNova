@@ -1,37 +1,19 @@
 import assert from 'node:assert/strict';
-import { once } from 'node:events';
-import { readFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
-import { resolve, extname, sep } from 'node:path';
+import { hostExtensionPanel } from './extension-panel-host.mjs';
 import { activateAccessibility, checkAccessibility } from './browser-accessibility.mjs';
 import { chromium } from 'playwright-core';
 import { mockExtensionStorage } from './extension-storage-mock.mjs';
 
-const directory = resolve('apps/extension/.output/chrome-mv3');
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
-const server = createServer(async (request, response) => {
-  const path = resolve(directory, '.' + new URL(request.url, 'http://localhost').pathname);
-  if (!path.startsWith(directory + sep)) { response.writeHead(404).end(); return; }
-  try {
-    const file = await readFile(path);
-    response.writeHead(200, {
-      'Content-Type': mime[extname(path)] ?? 'application/octet-stream',
-      'Content-Security-Policy': "script-src 'self'; object-src 'none';",
-    }).end(file);
-  } catch { response.writeHead(404).end(); }
-}).listen(0, '127.0.0.1');
-
+const host = await hostExtensionPanel();
 let browser;
 try {
-  await once(server, 'listening');
   browser = await chromium.launch({ executablePath: process.env.RONOVA_CHROMIUM ?? '/usr/bin/chromium' });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error));
   await mockExtensionStorage(page);
   await activateAccessibility(page);
-  const base = `http://127.0.0.1:${server.address().port}`;
-  await page.goto(base + '/options.html');
+  await page.goto(host.url);
   await page.getByRole('heading', { name: 'Library', exact: true }).waitFor();
   await checkAccessibility(page, 'extension library');
   const save = page.getByRole('region', { name: 'Save a game' });
@@ -103,5 +85,5 @@ try {
   console.log('Options panel passed in Chromium with mock extension storage: library, Discover, Appearance, Shield and Planner.');
 } finally {
   await browser?.close();
-  await new Promise((resolve) => server.close(resolve));
+  await host.close();
 }

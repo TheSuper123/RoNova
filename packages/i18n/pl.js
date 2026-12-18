@@ -127,6 +127,7 @@ export default Object.freeze({
   Planner: 'Planer',
   'Play again': 'Wróć do gry',
   'Play today': 'Zagraj dziś',
+  'Load more games': 'Załaduj więcej gier',
   'Filter saved games': 'Filtruj zapisane gry',
   'Find games': 'Znajdź gry',
   'Filter by genre': 'Filtruj według gatunku',

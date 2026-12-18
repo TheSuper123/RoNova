@@ -8,6 +8,7 @@ export function activeSection(hash, discoverEnabled) {
 export function initNavigation() {
   const links = [...document.querySelectorAll('nav a[href^="#"]')];
   const label = document.querySelector('#workspace-title');
+  let previous;
 
   function render() {
     const candidate = activeSection(location.hash, true);
@@ -20,6 +21,10 @@ export function initNavigation() {
     }
     for (const section of document.querySelectorAll('[data-workspace-page]')) {
       section.hidden = section.dataset.workspacePage !== active;
+    }
+    if (previous !== active) {
+      previous = active;
+      document.dispatchEvent(new CustomEvent('ronova-section', { detail: active }));
     }
   }
 

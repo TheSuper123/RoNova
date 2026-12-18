@@ -181,3 +181,8 @@
 
 - Shield eksportuje dane lokalnych modułów bez tokenu synchronizacji. Prywatne linki serwerów są wyłączone domyślnie. Potwierdzone czyszczenie usuwa dane lokalne i odłącza synchronizację, bez zmian danych chmurowych.
 - Przeszły 43 testy, build WXT i scenariusz Chromium pobierający pełny eksport lokalny oraz sprawdzający usunięcie biblioteki i planera.
+
+## Wydajność dużej biblioteki
+
+- Biblioteka i Discover pokazują wyniki partiami po 50. Ukryty Discover nie tworzy wyników przy starcie biblioteki. Wyszukiwanie nadal obejmuje całą lokalną listę.
+- Benchmark w Chromium z 1000 sztucznych wpisów, 12 przejściami i symulowanym magazynem dał p95 240,9 ms do widoczności pierwszych 50 kart. Przeszły też paginacja i wyszukiwanie odległego wpisu. Wynik nie mierzy uruchomienia faktycznie zainstalowanego rozszerzenia, pracy na stronie Roblox ani sprzętu referencyjnego.

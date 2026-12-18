@@ -26,9 +26,11 @@ const scope = document.querySelector('#scope');
 const collection = document.querySelector('#collection');
 const list = document.querySelector('#games');
 const empty = document.querySelector('#empty');
+const more = document.querySelector('#library-more');
 const status = document.querySelector('#status');
 let games = [];
 let editing = null;
+let visibleLimit = 50;
 const renderDiscover = initDiscover(() => games);
 initSettings();
 initNavigation();
@@ -81,7 +83,7 @@ function button(label, action) {
 }
 
 function render() {
-  renderDiscover();
+  if (!document.querySelector('#discover').hidden) renderDiscover();
   const selected = collection.value;
   const collections = [...new Set(games.map((game) => game.collection).filter(Boolean))].sort();
   collection.replaceChildren(new Option(t('All collections'), ''),
@@ -91,7 +93,8 @@ function render() {
   list.replaceChildren();
   empty.hidden = visible.length > 0;
   empty.textContent = t(games.length ? 'No games match this search.' : 'No saved games yet.');
-  for (const game of visible) {
+  more.hidden = visible.length <= visibleLimit;
+  for (const game of visible.slice(0, visibleLimit)) {
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.href = game.url;
@@ -160,9 +163,14 @@ document.addEventListener('ronova-language', () => {
   submit.textContent = t(editing ? 'Save changes' : 'Save game');
   render();
 });
-query.addEventListener('input', render);
-scope.addEventListener('change', render);
-collection.addEventListener('change', render);
+function refreshFilter() { visibleLimit = 50; render(); }
+query.addEventListener('input', refreshFilter);
+scope.addEventListener('change', refreshFilter);
+collection.addEventListener('change', refreshFilter);
+more.addEventListener('click', () => { visibleLimit += 50; render(); });
+document.addEventListener('ronova-section', (event) => {
+  if (event.detail === 'discover') renderDiscover();
+});
 document.querySelector('#export').addEventListener('click', async () => {
   try {
     downloadJson('ronova-library.json', { version: 1, games: await load() });

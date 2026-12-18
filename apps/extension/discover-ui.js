@@ -9,10 +9,12 @@ export function initDiscover(readGames) {
   const results = document.querySelector('#discover-results');
   const comparison = document.querySelector('#comparison');
   const feedback = document.querySelector('#discover-feedback');
+  const more = document.querySelector('#discover-more');
   const filterForm = document.querySelector('#discover-filters');
   const selected = new Set();
   let preferences = {};
   let enabled = false;
+  let visibleLimit = 50;
 
   function cell(parent, tag, content, scope) {
     const element = document.createElement(tag);
@@ -50,7 +52,8 @@ export function initDiscover(readGames) {
     const ranked = rankGames(filterDiscover(games, filters), enabled ? preferences : {});
     for (const id of selected) if (!games.some((game) => game.id === id && !game.archived)) selected.delete(id);
     results.replaceChildren();
-    for (const { game, matches } of ranked) {
+    more.hidden = ranked.length <= visibleLimit;
+    for (const { game, matches } of ranked.slice(0, visibleLimit)) {
       const row = document.createElement('li');
       const label = document.createElement('label');
       const checkbox = document.createElement('input');
@@ -92,7 +95,8 @@ export function initDiscover(readGames) {
     }
   }
 
-  filterForm.addEventListener('input', render);
+  more.addEventListener('click', () => { visibleLimit += 50; render(); });
+  filterForm.addEventListener('input', () => { visibleLimit = 50; render(); });
   filterForm.addEventListener('submit', (event) => { event.preventDefault(); render(); });
   filterForm.addEventListener('reset', () => queueMicrotask(render));
   form.addEventListener('submit', (event) => {
@@ -113,7 +117,7 @@ export function initDiscover(readGames) {
       form.elements.recommend.checked = enabled;
       for (const field of Object.keys(labels)) form.elements[field].value = preferences[field] ?? '';
     }
-    render();
+    if (!document.querySelector('#discover').hidden) render();
   }).catch(() => { feedback.textContent = 'Could not load preferences.'; });
 
   return render;
