@@ -84,6 +84,17 @@
         </div>
       </form>
       <p id="discover-feedback" role="status"></p>
+      <form id="discover-filters">
+        <h3>Filter saved games</h3>
+        <div class="fields">
+          <label>Find games <input name="query" type="search" maxlength="160"></label>
+          <label>Filter by genre <input name="genre" maxlength="60"></label>
+          <label>Filter by language <input name="language" maxlength="60"></label>
+          <label>Filter by mode <select name="mode"><option value="">Any</option><option value="solo">Solo</option><option value="coop">Co-op</option><option value="competitive">Competitive</option></select></label>
+        </div>
+        <label><input type="checkbox" name="knownOnly"> Only games with all details</label>
+        <button type="reset" class="secondary">Clear filters</button>
+      </form>
       <ul id="discover-results"></ul>
       <div id="comparison" class="table-wrap" aria-live="polite"></div>
     </section>

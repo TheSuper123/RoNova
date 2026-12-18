@@ -141,3 +141,8 @@
 - Dodano lokalne widoki About i Privacy. Strona pozwala porównać fikcyjne gry, pokazuje zakres Free/Pro, prowadzi przez pierwszy zapis i jasno oznacza niedostępność płatności.
 - Privacy opisuje uprawnienia, dane lokalne i synchronizowane oraz ścieżki eksportu/usunięcia. To opis aktualnego działania produktu. Zatwierdzona polityka prawna przed wydaniem pozostaje do przygotowania.
 - Build i test Chromium objęły interaktywny przykład oraz przejście do opisu prywatności.
+
+## Filtry Discover
+
+- Dodano lokalne filtrowanie po tekście, gatunku, języku, trybie i kompletności własnych informacji. Zmiana filtra nie usuwa kart z już otwartego porównania.
+- Przeszło 35 testów, build WXT i test panelu z symulacją magazynu.

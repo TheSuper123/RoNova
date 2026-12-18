@@ -1,5 +1,5 @@
 import { t } from './locale.js';
-import { comparisonRows, rankGames } from './discover.js';
+import { comparisonRows, filterDiscover, rankGames } from './discover.js';
 
 const labels = { genre: 'genre', language: 'language', mode: 'game mode' };
 const preferenceKey = 'discover.v1';
@@ -9,6 +9,7 @@ export function initDiscover(readGames) {
   const results = document.querySelector('#discover-results');
   const comparison = document.querySelector('#comparison');
   const feedback = document.querySelector('#discover-feedback');
+  const filterForm = document.querySelector('#discover-filters');
   const selected = new Set();
   let preferences = {};
   let enabled = false;
@@ -44,8 +45,10 @@ export function initDiscover(readGames) {
 
   function render() {
     const games = readGames();
-    const ranked = rankGames(games, enabled ? preferences : {});
-    for (const id of selected) if (!ranked.some(({ game }) => game.id === id)) selected.delete(id);
+    const inputs = new FormData(filterForm);
+    const filters = { ...Object.fromEntries(inputs), knownOnly: inputs.has('knownOnly') };
+    const ranked = rankGames(filterDiscover(games, filters), enabled ? preferences : {});
+    for (const id of selected) if (!games.some((game) => game.id === id && !game.archived)) selected.delete(id);
     results.replaceChildren();
     for (const { game, matches } of ranked) {
       const row = document.createElement('li');
@@ -73,7 +76,7 @@ export function initDiscover(readGames) {
       }
       results.append(row);
     }
-    if (!ranked.length) cell(results, 'li', t('Save a game in your library to get started.'));
+    if (!ranked.length) cell(results, 'li', t(games.length ? 'No games match this search.' : 'Save a game in your library to get started.'));
     renderComparison();
   }
 
@@ -89,6 +92,9 @@ export function initDiscover(readGames) {
     }
   }
 
+  filterForm.addEventListener('input', render);
+  filterForm.addEventListener('submit', (event) => { event.preventDefault(); render(); });
+  filterForm.addEventListener('reset', () => queueMicrotask(render));
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const data = new FormData(form);

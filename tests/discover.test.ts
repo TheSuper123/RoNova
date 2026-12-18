@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { comparisonRows, rankGames } from '../apps/extension/discover.js';
+import { comparisonRows, filterDiscover, rankGames } from '../apps/extension/discover.js';
 
 test('Discover uses explicit matches and excludes archives', () => {
   const games = [{ title: 'A', language: 'PL' }, { title: 'B', genre: 'Puzzle', language: 'pl' },
@@ -16,4 +16,14 @@ test('comparison distinguishes missing values and personal ratings', () => {
   const rows = comparisonRows([{ rating: 5, genre: 'Puzzle' }, { mode: 'solo', rating: null }]);
   assert.deepEqual(rows[0], { label: 'Genre', values: ['Puzzle', null] });
   assert.deepEqual(rows[3], { label: 'Your rating', values: ['5', null] });
+});
+
+test('Discover filters by personal metadata and leaves missing data available by default', () => {
+  const shared = { genre: 'Puzzle', language: 'PL', mode: 'coop', tags: ['Weekend'] };
+  const full = { ...shared, title: 'Puzzle game' };
+  const missing = { ...shared, title: 'Another', language: '' };
+  const archive = { ...full, archived: true };
+  assert.deepEqual(filterDiscover([full, missing, archive], { genre: ' puzzle ' }), [full, missing]);
+  assert.deepEqual(filterDiscover([full, missing, archive], { query: 'weekend', knownOnly: true }), [full]);
+  assert.deepEqual(filterDiscover([full], { mode: 'solo' }), []);
 });

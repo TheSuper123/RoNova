@@ -18,3 +18,19 @@ export function comparisonRows(games) {
     label, values: games.map((game) => game[key] == null || game[key] === '' ? null : String(game[key])),
   }));
 }
+
+export function filterDiscover(games, filters) {
+  const clean = (value) => String(value ?? '').trim().toLowerCase();
+  const term = clean(filters.query);
+  return games.filter((game) => {
+    if (game.archived) return false;
+    if (term && ![game.title, ...(game.tags ?? []), game.note ?? ''].some((value) => clean(value).includes(term))) {
+      return false;
+    }
+    for (const field of fields) {
+      if (filters.knownOnly && !clean(game[field])) return false;
+      if (clean(filters[field]) && clean(game[field]) !== clean(filters[field])) return false;
+    }
+    return true;
+  });
+}
