@@ -88,3 +88,8 @@
 
 - Prywatne lokalne projekty, notatki, daty planowanej premiery, edycja i odhaczanie list oraz eksport. Integracja Open Cloud nadal wymaga zatwierdzenia aplikacji, zakresów i źródła.
 - Przeszły 22 testy, build i weryfikacja rozszerzenia.
+
+## Przenoszenie bibliotek między urządzeniami
+
+- Panel Pro importuje kopię biblioteki rozszerzenia jako nową rewizję i eksportuje ją do tego samego formatu. Użytkownik może wyszukiwać zapisy w panelu. Transfer zachowuje dane Passport i nadal wymaga uprawnienia serwerowego. To transfer plikowy z udziałem użytkownika. Automatyczny sync rozszerzenia pozostaje otwarty.
+- Przeszły 23 testy, build panelu i testy HTTP i Chromium. Chromium potwierdził import biblioteki, jej zapis i pobranie kopii.

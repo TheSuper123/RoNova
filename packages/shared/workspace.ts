@@ -5,6 +5,16 @@ export type SavedGame = {
   tags: string[];
   note: string;
   collection: string;
+  createdAt?: string;
+  status?: string;
+  mode?: string;
+  genre?: string;
+  language?: string;
+  goal?: string;
+  rating?: number | null;
+  pinned?: boolean;
+  favorite?: boolean;
+  archived?: boolean;
 };
 
 export type Workspace = {
@@ -33,10 +43,44 @@ function games(value: unknown): SavedGame[] {
       || !text(game.collection, 60)) throw new Error('Invalid game');
     ids.add(game.id);
     urls.add(game.url);
-    return {
+    const result: SavedGame = {
       id: game.id, title: game.title, url: game.url, tags: game.tags,
       note: game.note, collection: game.collection,
     };
+    for (const [field, limit] of [['genre', 60], ['language', 60], ['goal', 300]] as const) {
+      const value = game[field];
+      if (value !== undefined) {
+        if (!text(value, limit)) throw new Error('Invalid Passport field');
+        result[field] = value;
+      }
+    }
+    const { status, mode, rating, createdAt } = game;
+    if (status !== undefined) {
+      if (!text(status, 20) || !['backlog', 'today', 'return', 'finished'].includes(status)) throw new Error('Invalid status');
+      result.status = status;
+    }
+    if (mode !== undefined) {
+      if (!text(mode, 20) || !['', 'solo', 'coop', 'competitive'].includes(mode)) throw new Error('Invalid mode');
+      result.mode = mode;
+    }
+    if (rating !== undefined) {
+      if (rating !== null && (typeof rating !== 'number' || !Number.isInteger(rating) || rating < 1 || rating > 5)) {
+        throw new Error('Invalid rating');
+      }
+      result.rating = rating;
+    }
+    if (createdAt !== undefined) {
+      if (!text(createdAt, 30) || !Number.isFinite(Date.parse(createdAt))) throw new Error('Invalid creation date');
+      result.createdAt = new Date(createdAt).toISOString();
+    }
+    for (const flag of ['pinned', 'favorite', 'archived'] as const) {
+      const value = game[flag];
+      if (value !== undefined) {
+        if (typeof value !== 'boolean') throw new Error('Invalid game flag');
+        result[flag] = value;
+      }
+    }
+    return result;
   });
 }
 
@@ -59,4 +103,19 @@ export function parseWorkspace(value: unknown): Workspace {
   if (value.games !== undefined) output.games = games(value.games);
   if (value.templates !== undefined) output.templates = templates(value.templates);
   return output;
+}
+
+export function readLibraryTransfer(raw: string): SavedGame[] {
+  const bundle: unknown = JSON.parse(raw);
+  if (!record(bundle) || bundle.version !== 1 || !Array.isArray(bundle.games)) {
+    throw new Error('Unsupported library backup.');
+  }
+  return games(bundle.games.map((game) =>
+    record(game) && game.collection === undefined ? { ...game, collection: '' } : game));
+}
+
+export function libraryTransfer(games: SavedGame[]) {
+  // Early server revisions had no creation date. Use the export time for those entries.
+  const exportedAt = new Date().toISOString();
+  return { version: 1, games: games.map((game) => ({ ...game, createdAt: game.createdAt ?? exportedAt })) };
 }

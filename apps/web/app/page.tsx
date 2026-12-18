@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import LibraryPanel, { downloadJson } from './library-panel';
 import type { Workspace } from '../../../packages/shared/workspace';
 
 type Plan = { pro: boolean; linked: boolean; validUntil: number | null };
@@ -99,14 +100,7 @@ export default function Page() {
   }
 
   async function exportData() {
-    const data = await request<unknown>('export', 'POST');
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'ronova-account.json';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadJson('ronova-account.json', await request<unknown>('export', 'POST'));
   }
 
   return <main className="shell">
@@ -147,10 +141,14 @@ export default function Page() {
               }}>Reload</button>
             </div>
           </form>
-          {!!current.data.games?.length && <><h3>Synced library</h3><ul>{current.data.games.map((game) =>
-            <li key={game.id}>{game.title} {game.collection && <span className="muted">· {game.collection}</span>}</li>,
-          )}</ul></>}
         </section>}
+        {plan.pro && <LibraryPanel games={current.data.games ?? []} busy={busy} onSave={(games) =>
+          perform(async () => {
+            show(await request<Revision>('sync', 'POST', { baseVersion: current.version,
+              data: { ...current.data, games, notes } }));
+            setHistory([]);
+            setMessage('Library saved to workspace.');
+          })} />}
         <section className="panel" id="account">
           <h2>Account</h2>
           {plan.linked ? <p>{plan.pro ? `Pro active until ${new Date(plan.validUntil!).toLocaleString()}`

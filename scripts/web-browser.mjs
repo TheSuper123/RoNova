@@ -30,6 +30,16 @@ await withDemoServices(async ({ root, token, code }) => {
     await page.getByText('Revision restored.').waitFor();
     assert.equal(await page.getByLabel('Private note').inputValue(), '<b>first note</b>');
 
+    await page.getByLabel('Import library backup').setInputFiles({
+      name: 'ronova-library.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ version: 1, games: [{ id: 'one', title: 'Puzzle Game',
+        url: 'https://www.roblox.com/games/123', tags: ['solo'], note: '', createdAt: '2026-03-01T12:00:00Z' }] })),
+    });
+    await page.getByText('Library saved to workspace.').waitFor();
+    await page.getByRole('link', { name: 'Puzzle Game' }).waitFor();
+    const libraryDownload = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export library backup' }).click();
+    assert.equal((await libraryDownload).suggestedFilename(), 'ronova-library.json');
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export account' }).click();
     assert.equal((await download).suggestedFilename(), 'ronova-account.json');
