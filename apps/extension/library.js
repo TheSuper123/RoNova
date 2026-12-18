@@ -1,3 +1,4 @@
+import { initPlanner } from './planner-ui.js';
 import { downloadJson, initSettings } from './settings-ui.js';
 import { initDiscover } from './discover-ui.js';
 import { gameFields, passportFields, visibleGames } from './model.js';
@@ -16,6 +17,7 @@ let games = [];
 let editing = null;
 const renderDiscover = initDiscover(() => games);
 initSettings();
+initPlanner();
 
 async function load() {
   const data = await chrome.storage.local.get(key);

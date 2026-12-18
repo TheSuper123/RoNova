@@ -15,6 +15,7 @@
       <nav aria-label="Workspace sections">
         <a href="#library">Library</a>
         <a href="#discover" id="discover-nav">Discover</a>
+        <a href="#planner">Planner</a>
         <a href="#appearance">Appearance</a>
         <a href="#shield">Shield</a>
       </nav>
@@ -76,6 +77,32 @@
       <p id="discover-feedback" role="status"></p>
       <ul id="discover-results"></ul>
       <div id="comparison" class="table-wrap" aria-live="polite"></div>
+    </section>
+    <section id="planner" aria-labelledby="planner-title">
+      <h2 id="planner-title">Session planner</h2>
+      <p>Set an intention and a time limit. The timer measures only your planned session in RoNova.</p>
+      <form id="session-form">
+        <div class="fields">
+          <label>Session name <input name="title" maxlength="120" required></label>
+          <label>Minutes <input name="minutes" type="number" min="1" max="240" value="30" required></label>
+        </div>
+        <label>Goal <input name="goal" maxlength="300"></label>
+        <button type="submit">Start timer</button>
+      </form>
+      <p id="session-timer">No session running</p>
+      <p id="session-target" role="status"></p>
+      <div class="actions">
+        <button id="pause-session" class="secondary" type="button" disabled>Pause</button>
+        <button id="finish-session" class="secondary" type="button" disabled>Finish and log</button>
+      </div>
+      <h3>Game journal</h3>
+      <form id="journal-form">
+        <label>Title <input name="title" maxlength="120" required></label>
+        <label>Journal note <textarea name="note" maxlength="1000" required></textarea></label>
+        <button type="submit">Add entry</button>
+      </form>
+      <p id="planner-status" role="status"></p>
+      <ul id="journal"></ul>
     </section>
     <section id="appearance" aria-labelledby="appearance-title">
       <h2 id="appearance-title">Appearance</h2>

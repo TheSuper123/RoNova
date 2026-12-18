@@ -52,3 +52,8 @@
 
 - Rozszerzenie buduje się przez WXT jako Manifest V3. Popup React/TypeScript umożliwia szybki ręczny zapis do tej samej biblioteki. Nie wymaga uprawnień do kart ani dostępu do stron. Panel opcji zachowuje dotychczasowe moduły.
 - Przeszły sprawdzanie typów, build WXT i kontrola manifestu/CSP. Start paczki w zarządzanym Chromium pozostaje zablokowany przez politykę administratora.
+
+## Session Planner i dziennik
+
+- Lokalny timer z pauzą, celem i zapisaniem w dzienniku oraz ręczne wpisy bez deklarowanego czasu gry. Po ponownym otwarciu liczy z zapisanych znaczników czasu. Osiągnięcie celu zgłaszane jest w otwartym panelu.
+- Przeszło piętnaście testów, build WXT i kontrola paczki. Systemowe powiadomienia i przypomnienia na konkretne daty pozostają w backlogu.
