@@ -18,6 +18,7 @@ export default defineConfig({
     version: '0.1.0',
     description: 'A private, local library for your Roblox games.',
     permissions: ['storage', 'alarms'],
+    commands: { 'open-workspace': { description: 'Open the RoNova workspace' } },
     optional_permissions: ['notifications'],
     ...(syncHostPattern ? { optional_host_permissions: [syncHostPattern] } : {}),
     content_security_policy: { extension_pages: "script-src 'self'; object-src 'none';" },

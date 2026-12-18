@@ -151,3 +151,8 @@
 
 - Endpoint gotowości sprawdza dostęp do schematu bazy. Launcher PostgreSQL wypisuje zbiorcze statusy i rozkład czasu odpowiedzi bez adresów, danych wejściowych i identyfikatorów kont. Panel dodaje nagłówki ochrony przed osadzaniem i węższą politykę uprawnień przeglądarki.
 - `npm run verify` przeszedł cały cykl. Obejmuje 37 testów, sprawdzanie typów, build produkcyjny Next.js, dwa warianty WXT, HTTP i Playwright, test OIDC oraz scenariusze panelu rozszerzenia i synchronizacji z symulacją magazynu.
+
+## Skróty i pomoc
+
+- Dodano oficjalne skróty Roblox, własne odnośniki HTTPS z walidacją i konfigurowalną komendę otwarcia panelu bez wymuszania skrótu przeglądarki. Widok pomocy pokazuje wersję i eksportuje diagnostykę złożoną tylko z wersji, języka i uprawnień.
+- Przeszło 39 testów, build WXT i test Chromium z zapisaniem własnego skrótu oraz pobraniem diagnostyki. Uruchomienie komendy MV3 czeka na środowisko testowe z instalacją rozszerzenia.

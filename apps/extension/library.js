@@ -1,3 +1,4 @@
+import { initCore } from './core-ui.js';
 import { initLocale, t } from './locale.js';
 import { initSync } from './sync-ui.js';
 import { initNavigation } from './navigation.js';
@@ -13,6 +14,7 @@ import { initDiscover } from './discover-ui.js';
 import { gameFields, passportFields, visibleGames } from './model.js';
 
 initLocale();
+initCore();
 const key = 'library.v1';
 const form = document.querySelector('#game-form');
 const submit = document.querySelector('#save');

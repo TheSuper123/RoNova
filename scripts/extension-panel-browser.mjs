@@ -67,6 +67,14 @@ try {
   await page.getByRole('button', { name: 'Finish and log' }).click();
   await page.getByRole('listitem').filter({ hasText: 'Test session' }).waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await page.getByRole('link', { name: 'Help & shortcuts' }).click();
+  await page.getByLabel('Shortcut label').fill('Example notes');
+  await page.getByLabel('HTTPS address').fill('https://example.com/notes');
+  await page.getByRole('button', { name: 'Add shortcut' }).click();
+  assert.equal(await page.getByRole('link', { name: 'Example notes' }).getAttribute('href'), 'https://example.com/notes');
+  const diagnostics = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download diagnostics' }).click();
+  assert.equal((await diagnostics).suggestedFilename(), 'ronova-diagnostics.json');
   await page.getByRole('link', { name: 'Appearance' }).click();
   await page.locator('#display-language').selectOption('pl');
   await page.getByRole('heading', { name: 'Wygląd', exact: true, level: 1 }).waitFor();

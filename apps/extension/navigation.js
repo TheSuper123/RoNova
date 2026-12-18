@@ -1,4 +1,4 @@
-const sections = ['library', 'discover', 'planner', 'lens', 'radar', 'creator', 'market', 'appearance', 'shield'];
+const sections = ['library', 'discover', 'planner', 'lens', 'radar', 'creator', 'market', 'appearance', 'shield', 'help'];
 
 export function activeSection(hash, discoverEnabled) {
   const name = hash.slice(1);

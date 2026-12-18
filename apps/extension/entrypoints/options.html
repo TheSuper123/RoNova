@@ -21,6 +21,7 @@
         <a href="#market">Market planner</a>
         <a href="#appearance">Appearance</a>
         <a href="#shield">Shield</a>
+        <a href="#help">Help &amp; shortcuts</a>
       </nav>
     </aside>
     <main class="workspace-content">
@@ -258,6 +259,29 @@
         <button id="clear-library" class="secondary" type="button">Clear library</button>
       </div>
       <label>Restore library from backup <input type="file" id="import-library" accept=".json,application/json"></label>
+    </section>
+    <section id="help" data-workspace-page="help" aria-labelledby="help-title">
+      <h2 id="help-title">Help &amp; shortcuts</h2>
+      <p>Extension version <strong id="extension-version"></strong></p>
+      <h3>Official Roblox pages</h3>
+      <ul class="official-shortcuts">
+        <li><a href="https://www.roblox.com/discover" target="_blank" rel="noopener noreferrer">Discover games</a></li>
+        <li><a href="https://create.roblox.com/" target="_blank" rel="noopener noreferrer">Creator Hub</a></li>
+        <li><a href="https://en.help.roblox.com/" target="_blank" rel="noopener noreferrer">Roblox support</a></li>
+      </ul>
+      <h3>Personal shortcuts</h3>
+      <form id="shortcut-form">
+        <div class="fields">
+          <label>Shortcut label <input name="title" maxlength="80" required></label>
+          <label>HTTPS address <input name="url" type="url" maxlength="2048" required></label>
+        </div>
+        <button type="submit">Add shortcut</button>
+      </form>
+      <p id="shortcut-status" role="status"></p>
+      <ul id="custom-shortcuts"></ul>
+      <h3>Diagnostics</h3>
+      <p>You can assign a keyboard shortcut to open RoNova in your browser’s extension settings.</p>
+      <button id="download-diagnostics" class="secondary" type="button">Download diagnostics</button>
     </section>
     </main>
   </div>

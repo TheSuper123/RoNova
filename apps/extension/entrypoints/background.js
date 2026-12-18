@@ -32,6 +32,9 @@ async function refreshReminders() {
 }
 
 export default defineBackground(() => {
+  browser.commands.onCommand.addListener((command) => {
+    if (command === 'open-workspace') void browser.tabs.create({ url: browser.runtime.getURL('/options.html') });
+  });
   const refresh = () => { void refreshReminders().catch(console.error); };
   function setupSync() {
     if (!syncOrigin) return;
