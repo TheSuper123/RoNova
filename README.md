@@ -64,3 +64,11 @@ Przy zmianach na obu urządzeniach RoNova pokazuje konflikt i czeka na wybór ko
 ## Pełna weryfikacja lokalna
 
 `npm run verify` sprawdza typy, testy automatyczne, build panelu i rozszerzenia oraz scenariusze HTTP, Chromium, OIDC i synchronizacji. Wymaga Chromium, OpenSSL i wolnych portów 3000/3001. Kończy standardowym buildem rozszerzenia bez skonfigurowanego hosta sync.
+
+## Lokalny obraz kontenera
+
+`npm run build:container` buduje obraz `ronova:local` bez wysyłania go do rejestru. W sieci z firmowym urzędem certyfikacji można zbudować go poleceniem `docker build --secret id=npm-ca,src=/ścieżka/do/zaufanego-ca.pem -t ronova:local .`. Certyfikat jest dostępny wyłącznie w kroku pobierania zależności, przy włączonej weryfikacji TLS.
+
+Obraz uruchamia panel i prywatne API na jednym hoście. API jest dostępne tylko na pętli zwrotnej kontenera, a panel na porcie 3001. W testach mapuj port panelu na pętlę zwrotną hosta. W konfiguracji HTTPS przekazuj panelowi oryginalny nagłówek Host. Parametry PostgreSQL i OIDC podaj przy uruchamianiu. Obraz nie zawiera danych, sekretów ani rzeczywistej integracji płatności.
+
+`npm run package:extension` tworzy lokalne archiwum `apps/extension/.output/ronova-0.1.0-chrome.zip`. Build ze wskazanym hostem synchronizacji tworzy osobny plik z przyrostkiem `configured-sync`. Polecenie nie podpisuje pakietu i nie wysyła go do sklepu.

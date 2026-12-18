@@ -201,3 +201,10 @@
 
 - Projekty przechowują własne wyniki testów i porównują pomiary obejmujące ten sam zestaw przypadków. Dodano walidowany import kopii projektów wraz z checklistami i historią testów. Dane pozostają lokalne.
 - Przeszło 46 testów, pakowanie WXT i Chromium, w tym zapis dwóch przebiegów i obliczenie różnicy. Wstępną próbę Chromium zatrzymał selektor pola projektu w teście. Poprawiona próba przeszła.
+
+## Pakowanie i końcowa weryfikacja
+
+- `npm run verify` przeszedł na stanie z 46 testami, buildami Next.js i WXT, HTTP i Playwright, testem dostępności, lokalnym dostawcą OIDC oraz synchronizacją na zbudowanym panelu z symulacją magazynu. Audyt npm nie zgłosił podatności w zainstalowanych zależnościach.
+- Zbudowano lokalne archiwum Chromium `ronova-0.1.0-chrome.zip`, bez skonfigurowanego hosta sync. Kontrola archiwum i manifestu przeszły. Próbna paczka Firefox MV2 zbudowała się z ostrzeżeniami dotyczącymi identyfikatora i deklaracji danych. Nie przeprowadzono testu instalacji Firefox.
+- Obraz Docker `ronova:local` zbudował się po przekazaniu zaufanego certyfikatu środowiska do kroku npm. Weryfikacja TLS pozostała włączona. Kontener działał bez uprawnień root i odpowiedział na kontrolę gotowości na rzeczywistym lokalnym PostgreSQL 17 oraz na żądanie strony produktu. Nie wypchnięto obrazu ani paczki do rejestru.
+- Ponowna próba otwarcia Patronite z tego środowiska zwróciła HTTP 403 od proxy. Testy właściwej instalacji Chromium MV3 pozostają ograniczone przez politykę administratora. Testy rzeczywistego OIDC, płatności, oficjalnych danych Roblox, badania z użytkownikami i decyzje wydawnicze wymagają własnej konfiguracji lub zgód. Szczegóły zawiera [backlog](docs/backlog.md).

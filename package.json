@@ -23,7 +23,9 @@
     "test:oidc": "node scripts/oidc-browser.mjs",
     "test:extension-sync": "node scripts/extension-sync-browser.mjs",
     "verify": "sh scripts/verify-local.sh",
-    "benchmark:extension": "node scripts/extension-benchmark.mjs"
+    "benchmark:extension": "node scripts/extension-benchmark.mjs",
+    "build:container": "docker build -t ronova:local .",
+    "package:extension": "cd apps/extension && wxt zip"
   },
   "dependencies": {
     "next": "16.5.3",

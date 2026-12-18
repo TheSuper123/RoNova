@@ -13,6 +13,12 @@ if (configuredSyncOrigin) {
 }
 
 export default defineConfig({
+  zip: {
+    name: 'ronova',
+    artifactTemplate: configuredSyncOrigin
+      ? '{{name}}-{{version}}-{{browser}}-configured-sync.zip'
+      : '{{name}}-{{version}}-{{browser}}{{modeSuffix}}.zip',
+  },
   manifest: {
     name: 'RoNova',
     version: '0.1.0',
