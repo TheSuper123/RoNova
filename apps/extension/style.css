@@ -48,3 +48,17 @@ input[type="checkbox"] { display: inline-block; width: auto; margin: 0 .25rem 0 
 table { width: 100%; border-collapse: collapse; }
 caption { text-align: left; padding-block-end: .5rem; color: var(--muted); }
 td, th { text-align: left; padding: .5rem; border-bottom: 1px solid var(--border); }
+html[data-theme="light"] {
+  color-scheme: light; --canvas: #eef5f3; --panel: #fff; --border: #819a96;
+  --text: #112725; --muted: #3d5955; --accent: #006451;
+}
+html[data-theme="dark"] {
+  color-scheme: dark; --canvas: #101517; --panel: #192124; --border: #425257;
+  --text: #eef6f5; --muted: #becfce; --accent: #82e8d4;
+}
+html[data-scale="large"] { font-size: 112.5%; }
+html[data-scale="largest"] { font-size: 125%; }
+html[data-density="compact"] section { padding: .8rem; }
+html[data-contrast="true"] { --border: var(--text); }
+nav { display: flex; flex-wrap: wrap; gap: .75rem; margin-block-end: 1.5rem; }
+[hidden] { display: none !important; }

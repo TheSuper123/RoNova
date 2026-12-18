@@ -11,7 +11,13 @@
   <main>
     <header>
       <p class="brand">RoNova</p>
-      <h1>Game library</h1>
+      <h1>Your workspace</h1>
+      <nav aria-label="Workspace sections">
+        <a href="#library">Library</a>
+        <a href="#discover" id="discover-nav">Discover</a>
+        <a href="#appearance">Appearance</a>
+        <a href="#shield">Shield</a>
+      </nav>
     </header>
     <section aria-labelledby="save-title">
       <h2 id="save-title">Save a game</h2>
@@ -43,7 +49,7 @@
         </div>
       </form>
     </section>
-    <section aria-labelledby="saved-title">
+    <section id="library" aria-labelledby="saved-title">
       <h2 id="saved-title">Saved games</h2>
       <label>Search <input id="query" type="search" placeholder="Title, tag or note"></label>
       <div class="fields">
@@ -53,7 +59,7 @@
       <p id="empty">No saved games yet.</p>
       <ul id="games"></ul>
     </section>
-    <section aria-labelledby="discover-title">
+    <section id="discover" aria-labelledby="discover-title">
       <h2 id="discover-title">Discover &amp; compare</h2>
       <form id="discover-form">
         <div class="fields">
@@ -71,9 +77,35 @@
       <ul id="discover-results"></ul>
       <div id="comparison" class="table-wrap" aria-live="polite"></div>
     </section>
-    <section aria-labelledby="privacy-title">
-      <h2 id="privacy-title">Privacy</h2>
-      <p>Your library stays in this browser. RoNova requests storage access only.</p>
+    <section id="appearance" aria-labelledby="appearance-title">
+      <h2 id="appearance-title">Appearance</h2>
+      <form id="appearance-form">
+        <div class="fields">
+          <label>Theme <select name="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+          <label>Text size <select name="scale"><option value="normal">Default</option><option value="large">Large</option><option value="largest">Extra large</option></select></label>
+          <label>Spacing <select name="density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+        </div>
+        <label><input type="checkbox" name="contrast"> Increase border contrast</label>
+        <label><input type="checkbox" name="focus"> Focus mode</label>
+        <label><input type="checkbox" name="discover" checked> Show Discover</label>
+        <div class="actions">
+          <button type="button" class="secondary" id="reset-appearance">Reset appearance</button>
+          <button type="button" class="secondary" id="export-appearance">Export appearance</button>
+        </div>
+        <label>Import appearance <input type="file" id="import-appearance" accept=".json,application/json"></label>
+      </form>
+      <p id="appearance-message" role="status"></p>
+    </section>
+    <section id="shield" aria-labelledby="privacy-title">
+      <h2 id="privacy-title">Nova Shield</h2>
+      <p>Your saved games and preferences stay in this browser.</p>
+      <p>Current browser permissions <strong id="granted-permissions">Checking…</strong></p>
+      <p>Storage access lets RoNova save your library and preferences.</p>
+      <form id="link-check">
+        <label>Check a link without opening it <input name="address" type="text" required maxlength="2048"></label>
+        <button type="submit">Check address</button>
+      </form>
+      <p id="link-result" role="status"></p>
       <button id="export" class="secondary" type="button">Export library</button>
     </section>
     <p id="status" role="status" aria-live="polite"></p>

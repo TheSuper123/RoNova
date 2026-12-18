@@ -30,3 +30,8 @@
 
 - Porównanie 2–4 własnych gier, pola brakujące jako Unknown, lokalne preferencje i opt-in do rankingu z konkretnymi kryteriami. Bez zapytań do Roblox.
 - Dziesięć testów przeszło, w tym ranking i porównania.
+
+## Appearance i Shield
+
+- Nawigacja do sekcji panelu, motyw systemowy/jasny/ciemny, dwie większe skale tekstu, gęstość, kontrast, skupienie i przełącznik Discover. Import i eksport ustawień używa walidowanego JSON.
+- Shield odczytuje przyznane uprawnienia rozszerzenia i klasyfikuje linki bez otwierania adresu. Dwanaście testów automatycznych przeszło.

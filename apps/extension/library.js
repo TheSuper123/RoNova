@@ -1,3 +1,4 @@
+import { downloadJson, initSettings } from './settings-ui.js';
 import { initDiscover } from './discover-ui.js';
 import { gameFields, passportFields, visibleGames } from './model.js';
 
@@ -14,6 +15,7 @@ const status = document.querySelector('#status');
 let games = [];
 let editing = null;
 const renderDiscover = initDiscover(() => games);
+initSettings();
 
 async function load() {
   const data = await chrome.storage.local.get(key);
@@ -134,15 +136,7 @@ scope.addEventListener('change', render);
 collection.addEventListener('change', render);
 document.querySelector('#export').addEventListener('click', async () => {
   try {
-    const blob = new Blob([JSON.stringify({ version: 1, games: await load() }, null, 2)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = 'ronova-library.json';
-    anchor.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadJson('ronova-library.json', { version: 1, games: await load() });
   } catch {
     status.textContent = 'The library could not be exported.';
   }
