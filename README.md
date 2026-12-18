@@ -1,1 +1,28 @@
 # RoNova
+
+RoNova rozwija lokalną bibliotekę gier oraz prywatną przestrzeń roboczą z synchronizacją Pro. Stan projektu i blokady opisuje [PROGRESS.md](PROGRESS.md).
+
+## Backend lokalny
+
+Wymagany Node.js 24 lub nowszy.
+
+```sh
+npm test
+npm run demo
+```
+
+Proces demo słucha pod adresem `127.0.0.1:3000` i wypisuje tymczasowy token oraz jednorazowy kod. Zapisz je lokalnie jako `RONOVA_DEMO_TOKEN` i `RONOVA_DEMO_CODE`. Po restarcie procesu zacznij od nowych wartości.
+
+```sh
+curl --fail-with-body http://127.0.0.1:3000/v1/billing/link \
+  -H "Authorization: Bearer ${RONOVA_DEMO_TOKEN}" \
+  -H 'Content-Type: application/json' \
+  -d "{\"code\":\"${RONOVA_DEMO_CODE}\"}"
+
+curl --fail-with-body http://127.0.0.1:3000/v1/workspace/sync \
+  -H "Authorization: Bearer ${RONOVA_DEMO_TOKEN}" \
+  -H 'Content-Type: application/json' \
+  -d '{"baseVersion":0,"notes":"My first workspace note"}'
+```
+
+Wpłata i połączenie z Patronite są symulowane. Dane demo znikają po zatrzymaniu procesu. [Projekt integracji Patronite](docs/patronite.md) opisuje warunki wdrożenia.

@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test, type TestContext } from 'node:test';
+import { createApi } from '../apps/api/http.ts';
+import { SimulatedPatronite, type Patronage } from '../apps/api/patronite.ts';
+import { RoNova } from '../apps/api/service.ts';
+
+const firstPayment = { id: 'one', tier: 'pro', state: 'paid', startsAt: 10, endsAt: 30 } as const;
+
+async function fixture(t: TestContext) {
+  let now = 15;
+  const adapter = new SimulatedPatronite();
+  const api = new RoNova({ adapter, path: ':memory:', profile: 'creator', tier: 'pro', now: () => now });
+  const server = createApi(api).listen(0, '127.0.0.1');
+  t.after(() => new Promise<void>((resolve, reject) => {
+    server.close((error) => {
+      api.close();
+      if (error) reject(error);
+      else resolve();
+    });
+  }));
+  await once(server, 'listening');
+  const address = server.address();
+  assert.ok(address && typeof address !== 'string');
+  const base = `http://127.0.0.1:${address.port}/v1`;
+  const token = api.provisionSession('alice');
+  const other = api.provisionSession('bob');
+  function publish(version: number, payments: Patronage['payments'], renewal: Patronage['renewal'] = 'enabled') {
+    adapter.setPatronage({ patronId: 'patron', profile: 'creator', version, renewal, payments });
+  }
+  async function request(path: string, method = 'GET', body?: object, bearer = token) {
+    const response = await fetch(base + path, {
+      method,
+      headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' },
+      body: body && JSON.stringify(body),
+    });
+    return { status: response.status, data: response.status === 204 ? null : await response.json() };
+  }
+  return { api, adapter, publish, request, other, advance: (timestamp: number) => { now = timestamp; } };
+}
+
+test('linking requires provider proof, payment confirmation and the configured tier', async (t) => {
+  const { adapter, api, publish, request, other } = await fixture(t);
+  publish(1, [{ ...firstPayment, state: 'pending' }]);
+  const code = adapter.issueLink('alice', 'patron');
+  assert.equal((await request('/billing/link', 'POST', { code }, other)).status, 400);
+  const linked = await request('/billing/link', 'POST', { code });
+  assert.equal(linked.status, 200);
+  assert.equal(linked.data.pro, false);
+  assert.equal((await request('/billing/link', 'POST', { code })).status, 400);
+  assert.equal((await request('/workspace/sync', 'POST', { baseVersion: 0, notes: 'x', pro: true })).status, 403);
+  publish(2, [{ ...firstPayment, tier: 'other' }]);
+  await api.reconcile();
+  assert.equal((await request('/me/entitlements')).data.pro, false);
+  publish(3, [firstPayment]);
+  assert.deepEqual(await api.reconcile(), { checked: 1, failed: 0 });
+  assert.equal((await request('/me/entitlements')).data.validUntil, 30);
+});
+
+test('one patronage cannot be claimed by two accounts concurrently', async (t) => {
+  const { adapter, publish, request, other } = await fixture(t);
+  publish(1, [firstPayment]);
+  const results = await Promise.all([
+    request('/billing/link', 'POST', { code: adapter.issueLink('alice', 'patron') }),
+    request('/billing/link', 'POST', { code: adapter.issueLink('bob', 'patron') }, other),
+  ]);
+  assert.deepEqual(results.map(({ status }) => status).sort(), [200, 409]);
+});
+
+test('renewal, cancellation, refunds and expiry use the confirmed periods', async (t) => {
+  const { adapter, api, publish, request, advance } = await fixture(t);
+  publish(1, [firstPayment]);
+  await request('/billing/link', 'POST', { code: adapter.issueLink('alice', 'patron') });
+  const extension = { ...firstPayment, id: 'two', startsAt: 30, endsAt: 60 };
+  publish(2, [firstPayment, extension], 'cancelled');
+  await api.reconcile();
+  advance(30);
+  assert.deepEqual((await request('/me/entitlements')).data, {
+    linked: true, pro: true, validUntil: 60, renewal: 'cancelled',
+  });
+  publish(3, [firstPayment, { ...extension, state: 'refunded' }], 'cancelled');
+  await api.reconcile();
+  publish(2, [firstPayment, extension]);
+  await api.reconcile();
+  assert.equal((await request('/me/entitlements')).data.pro, false);
+  publish(4, [{ ...extension, state: 'paid' }]);
+  await api.reconcile();
+  assert.equal((await request('/me/entitlements')).data.pro, true);
+  advance(60);
+  assert.equal((await request('/me/entitlements')).data.pro, false);
+});
+
+test('workspace checks ownership and revision, and export survives expiry', async (t) => {
+  const { adapter, publish, request, other, advance } = await fixture(t);
+  publish(1, [firstPayment]);
+  await request('/billing/link', 'POST', { code: adapter.issueLink('alice', 'patron') });
+  assert.equal((await request('/workspace/sync', 'POST', { notes: 'private', baseVersion: 0 })).status, 200);
+  assert.equal((await request('/workspace/sync', 'POST', { notes: 'stale', baseVersion: 0 })).status, 409);
+  assert.equal((await request('/workspace/revisions', 'GET', undefined, other)).status, 403);
+  assert.deepEqual((await request('/account/export', 'POST', undefined, other)).data.revisions, []);
+  advance(30);
+  assert.equal((await request('/workspace/revisions')).status, 403);
+  assert.equal((await request('/account/export', 'POST')).data.revisions[0].data.notes, 'private');
+  assert.equal((await request('/account', 'DELETE')).status, 204);
+  assert.equal((await request('/account/export', 'POST')).status, 401);
+});
+
+test('invalid provider data does not erase the last confirmed state and valid state survives restart', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'ronova-'));
+  const adapter = new SimulatedPatronite();
+  const options = { path: join(directory, 'db.sqlite'), profile: 'creator', tier: 'pro', adapter, now: () => 15 };
+  let api = new RoNova(options);
+  try {
+    api.provisionSession('alice');
+    const snapshot = { patronId: 'patron', profile: 'creator', version: 1, renewal: 'enabled', payments: [firstPayment] } as const;
+    adapter.setPatronage({ ...snapshot, payments: [firstPayment] });
+    await api.link('alice', adapter.issueLink('alice', 'patron'));
+    api.close();
+    api = new RoNova(options);
+    adapter.setPatronage({ ...snapshot, version: 2, profile: 'wrong', payments: [] });
+    assert.deepEqual(await api.reconcile(), { checked: 1, failed: 1 });
+    assert.equal(api.entitlements('alice').pro, true);
+  } finally {
+    api.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
