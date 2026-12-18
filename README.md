@@ -42,3 +42,5 @@ Zbuduj panel poleceniem `npm run build:web`. W osobnym terminalu uruchom `npm ru
 API ma też adapter PostgreSQL. Na osobnej lokalnej bazie zastosuj kolejno migracje z `apps/api/migrations` przez właściciela schematu. Migracja tworzy rolę `ronova_runtime` bez możliwości logowania. Nadaj członkostwo w tej roli osobnemu kontu aplikacji bez uprawnień właściciela i bez `BYPASSRLS`. Następnie ustaw `RONOVA_POSTGRES_URL` z adresem tej lokalnej bazy i uruchom `npm run demo:postgres`. Launcher używa symulowanego adaptera płatności i przy kontrolowanym zakończeniu usuwa utworzone przez siebie konto demo.
 
 Testy wykorzystują lokalny silnik PostgreSQL przez PGlite i wykonują zapytania jako rola aplikacji. Nie potrzeba uruchamiać cudzej bazy ani płatnej usługi.
+
+`npm run test:browser` uruchamia test interfejsu webowego w zainstalowanym Chromium. Domyślna ścieżka to `/usr/bin/chromium`, a inną można podać przez `RONOVA_CHROMIUM`. Tak jak test HTTP wymaga wcześniejszego buildu panelu i wolnych portów 3000 oraz 3001.

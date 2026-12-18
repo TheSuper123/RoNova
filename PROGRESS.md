@@ -73,3 +73,8 @@
 - Migracje tworzą konta, sesje, patronaty i rewizje, z RLS oraz osobną rolą aplikacji. Transakcje ustawiają tożsamość z uwierzytelnionej sesji. Zapis rewizji blokuje wiersz konta przed sprawdzeniem wersji.
 - HTTP obsługuje adapter SQLite i PostgreSQL. Dodano lokalny launcher z klientem pg i symulacją płatności, testy migracji i RLS w rzeczywistym silniku PostgreSQL uruchomionym przez PGlite. Nie testowano połączenia do osobnego serwera TCP ani wdrożenia zarządzanego.
 - Dwadzieścia testów, typy API i test HTTP panelu przeszły. Uwierzytelnianie produkcyjne, harmonogram chmurowy i konfiguracja infrastruktury pozostają osobnymi zadaniami.
+
+## Test przeglądarkowy panelu
+
+- Playwright z lokalnym Chromium potwierdził panel w wąskim widoku, logowanie, powiązanie patronatu, zapis i przywrócenie rewizji, pobranie danych, unieważnienie sesji i brak błędów JavaScript. Wpis zawierający znaki HTML pozostał zwykłym tekstem.
+- Test HTTP i Chromium przeszły. Test nie wymagał instalacji rozszerzenia w zarządzanym Chromium.
