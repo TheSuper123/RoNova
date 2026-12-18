@@ -1,3 +1,4 @@
+import { initReminders } from './reminders-ui.js';
 import { initLinks } from './links-ui.js';
 import { initCreator } from './creator-ui.js';
 import { initRadar } from './radar-ui.js';
@@ -27,6 +28,7 @@ initMarket();
 initRadar();
 initCreator();
 initLinks();
+initReminders();
 
 async function load() {
   const data = await chrome.storage.local.get(key);

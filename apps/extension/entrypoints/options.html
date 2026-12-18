@@ -99,6 +99,19 @@
         <button id="pause-session" class="secondary" type="button" disabled>Pause</button>
         <button id="finish-session" class="secondary" type="button" disabled>Finish and log</button>
       </div>
+      <h3>Reminders</h3>
+      <form id="reminder-form">
+        <div class="fields">
+          <label>Reminder name <input name="title" maxlength="120" required></label>
+          <label>Local date and time <input name="when" type="datetime-local" required></label>
+        </div>
+        <div class="actions">
+          <button type="submit">Set reminder</button>
+          <button type="button" class="secondary" id="notification-toggle">Enable desktop notifications</button>
+        </div>
+      </form>
+      <p id="reminder-status" role="status"></p>
+      <ul id="reminders"></ul>
       <h3>Game journal</h3>
       <form id="journal-form">
         <label>Title <input name="title" maxlength="120" required></label>
@@ -203,7 +216,7 @@
       <h2 id="privacy-title">Nova Shield</h2>
       <p>Your saved games and preferences stay in this browser.</p>
       <p>Current browser permissions <strong id="granted-permissions">Checking…</strong></p>
-      <p>Storage access lets RoNova save your library and preferences.</p>
+      <p>Storage saves workspace data on this device. Alarms schedule reminders. Desktop notifications are optional.</p>
       <form id="link-check">
         <label>Check a link without opening it <input name="address" type="text" required maxlength="2048"></label>
         <button type="submit">Check address</button>

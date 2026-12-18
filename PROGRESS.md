@@ -103,3 +103,8 @@
 
 - Lens pokazuje publiczny identyfikator gry lub przedmiotu na podstawie wpisanego adresu. Można skopiować oczyszczony publiczny link. Linki do serwerów są osobnymi zakładkami lokalnymi, bez eksportu do Pro i bez automatycznego dołączania czy odpytywania graczy.
 - Przeszło 27 testów, budowanie i kontrola manifestu. Integracja z DOM Roblox, sortowanie serwerów i metryki należą do zadań zależnych od zatwierdzenia źródła i zasad.
+
+## Przypomnienia lokalne
+
+- Dodano terminy z lokalną datą, status po upływie terminu i przywracanie alarmów przy starcie rozszerzenia. Użytkownik może przyznać i odebrać opcjonalne uprawnienie do powiadomień. Shield pokazuje bieżący stan dostępu. Dane przypomnień nie opuszczają urządzenia.
+- Przeszło 28 testów i kontrola Manifest V3 z alarmami i opcjonalnymi powiadomieniami. Faktyczna dostawa powiadomień systemowych czeka na test w Chromium dopuszczającym ładowanie paczki.
