@@ -26,3 +26,7 @@ curl --fail-with-body http://127.0.0.1:3000/v1/workspace/sync \
 ```
 
 Wpłata i połączenie z Patronite są symulowane. Dane demo znikają po zatrzymaniu procesu. [Projekt integracji Patronite](docs/patronite.md) opisuje warunki wdrożenia.
+
+## Rozszerzenie Chromium
+
+W przeglądarce obsługującej rozszerzenia rozpakowane otwórz `chrome://extensions`, włącz tryb deweloperski i wybierz katalog `apps/extension`. Z menu rozszerzenia otwórz bibliotekę. Możesz samodzielnie zapisywać, edytować, wyszukiwać i usuwać gry oraz pobrać kopię biblioteki w JSON. Rozszerzenie przechowuje zapisy lokalnie i działa bez konta.

@@ -12,3 +12,10 @@
 - Patronite. Oficjalny kontrakt identyfikacji patrona, odczytu wpłat, rozliczania zwrotów i dostawy zdarzeń pozostaje do weryfikacji. Patrz [projekt integracji](docs/patronite.md). Adapter symulowany nie łączy się z Patronite. W usłudze demo nie ma produkcyjnego checkoutu, webhooka ani awaryjnego panelu administracyjnego.
 - Produkcyjne konta. Trzeba podłączyć docelowego dostawcę tożsamości, PostgreSQL, harmonogram, limity, telemetrię awarii oraz politykę retencji rewizji. Obecne tokeny są wystawiane przez lokalny proces demo lub testy.
 - Moduły oparte na danych Roblox pozostają za bramką źródłową z Masterplanu. Dalsza praca lokalna może wykorzystywać dane wpisane samodzielnie przez użytkownika.
+
+## Lokalna biblioteka Chromium
+
+- Dodano prototyp Manifest V3 bez uprawnień do stron, z popupem i osobnym panelem biblioteki. Obsługuje ręczne dodawanie, edycję, usuwanie, tagi, prywatne notatki, wyszukiwanie i eksport JSON. Adres zapisu zachowuje identyfikator gry i usuwa parametry śledzenia.
+- Prototyp wykorzystuje natywne API Chromium oraz JavaScript. Wybór WXT lub Plasmo i React jest kolejnym etapem przewidzianym w Masterplanie. Biblioteka lokalna nie jest jeszcze połączona z backendem.
+- Siedem testów automatycznych przechodzi. Osobna próba HTTP potwierdziła połączenie z symulowanym patronatem, aktywację Pro i zapis rewizji przez lokalny proces demo.
+- Chromium w tym środowisku blokuje ładowanie rozszerzeń rozpakowanych polityką administratora. Test modelu biblioteki i składni przeszedł, a etap testowania interfejsu w przeglądarce wymaga dozwolonego profilu Chromium.

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Library · RoNova</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="library.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="brand">RoNova</p>
+      <h1>Game library</h1>
+    </header>
+    <section aria-labelledby="save-title">
+      <h2 id="save-title">Save a game</h2>
+      <form id="game-form">
+        <label>Title <input name="title" required maxlength="120"></label>
+        <label>Roblox game link <input name="url" type="url" required maxlength="2048"></label>
+        <label>Tags <input name="tags" maxlength="160" placeholder="Adventure, co-op"></label>
+        <label>Private note <textarea name="note" maxlength="1000"></textarea></label>
+        <div class="actions">
+          <button type="submit" id="save">Save game</button>
+          <button type="button" class="secondary" id="cancel" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </section>
+    <section aria-labelledby="saved-title">
+      <h2 id="saved-title">Saved games</h2>
+      <label>Search <input id="query" type="search" placeholder="Title, tag or note"></label>
+      <p id="empty">No saved games yet.</p>
+      <ul id="games"></ul>
+    </section>
+    <section aria-labelledby="privacy-title">
+      <h2 id="privacy-title">Privacy</h2>
+      <p>Your library stays in this browser. RoNova requests storage access only.</p>
+      <button id="export" class="secondary" type="button">Export library</button>
+    </section>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>
