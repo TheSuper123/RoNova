@@ -186,3 +186,8 @@
 
 - Biblioteka i Discover pokazują wyniki partiami po 50. Ukryty Discover nie tworzy wyników przy starcie biblioteki. Wyszukiwanie nadal obejmuje całą lokalną listę.
 - Benchmark w Chromium z 1000 sztucznych wpisów, 12 przejściami i symulowanym magazynem dał p95 240,9 ms do widoczności pierwszych 50 kart. Przeszły też paginacja i wyszukiwanie odległego wpisu. Wynik nie mierzy uruchomienia faktycznie zainstalowanego rozszerzenia, pracy na stronie Roblox ani sprzętu referencyjnego.
+
+## Zapisane filtry Pro
+
+- W bibliotece webowej można zapisać zestaw zapytania, kolekcji, trybu i uwzględniania archiwum jako nazwany filtr. Zestawy podlegają walidacji serwera i są przenoszone z rewizją workspace. Użytkownik może je ponownie zastosować lub usunąć.
+- Przeszły 44 testy, build panelu i scenariusz Chromium zapisujący oraz ponownie stosujący filtr.

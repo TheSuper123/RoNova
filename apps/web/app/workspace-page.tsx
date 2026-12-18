@@ -151,12 +151,17 @@ export default function WorkspacePage({ mode, signInFailed }: { mode: "demo" | "
             </div>
           </form>
         </section>}
-        {plan.pro && <LibraryPanel games={current.data.games ?? []} busy={busy} onSave={(games) =>
+        {plan.pro && <LibraryPanel games={current.data.games ?? []} filters={current.data.filters ?? []} busy={busy} onSave={(games) =>
           perform(async () => {
             show(await request<Revision>('sync', 'POST', { baseVersion: current.version,
               data: { ...current.data, games, notes } }));
             setHistory([]);
             setMessage('Library saved to workspace.');
+          })} onFilters={(filters) => perform(async () => {
+            show(await request<Revision>('sync', 'POST', { baseVersion: current.version,
+              data: { ...current.data, filters, notes } }));
+            setHistory([]);
+            setMessage('Library filter presets saved.');
           })} />}
         {plan.pro && <OrganizationPanel data={current.data} busy={busy} onSave={(changes) =>
           perform(async () => {

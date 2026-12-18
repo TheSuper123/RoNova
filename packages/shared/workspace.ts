@@ -19,6 +19,18 @@ export type SavedGame = {
   archived?: boolean;
 };
 
+export type LibraryFilter = { query: string; collection: string; mode: string; includeArchive: boolean };
+
+export function filterWorkspaceGames(games: SavedGame[], filter: LibraryFilter) {
+  const clean = (value: string) => value.trim().toLowerCase();
+  const search = clean(filter.query);
+  return games.filter((game) =>
+    (filter.includeArchive || !game.archived) &&
+    (!filter.collection || clean(game.collection) === clean(filter.collection)) &&
+    (!filter.mode || game.mode === filter.mode) &&
+    (!search || [game.title, game.collection, ...game.tags].some((field) => clean(field).includes(search))));
+}
+
 export type Workspace = {
   notes: string;
   games?: SavedGame[];
@@ -26,6 +38,7 @@ export type Workspace = {
   profiles?: { id: string; title: string; appearance: Appearance }[];
   comparisons?: { id: string; title: string; gameIds: string[] }[];
   collectionRules?: { id: string; tag: string; collection: string }[];
+  filters?: ({ id: string; title: string } & LibraryFilter)[];
 };
 
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -147,6 +160,22 @@ export function assignCollection(games: SavedGame[], rule: { tag: string; collec
     ? { ...game, collection } : game);
 }
 
+function filters(value: unknown): NonNullable<Workspace['filters']> {
+  if (!Array.isArray(value) || value.length > 30) throw new Error('Invalid library filters');
+  const ids = new Set<string>();
+  return value.map((entry) => {
+    if (!record(entry) || !identifier(entry.id) || ids.has(entry.id)
+      || !text(entry.title, 100) || !entry.title.trim() || !text(entry.query, 160)
+      || !text(entry.collection, 60) || !text(entry.mode, 20)
+      || !['', 'solo', 'coop', 'competitive'].includes(entry.mode) || typeof entry.includeArchive !== 'boolean') {
+      throw new Error('Invalid library filter');
+    }
+    ids.add(entry.id);
+    return { id: entry.id, title: entry.title, query: entry.query, collection: entry.collection,
+      mode: entry.mode, includeArchive: entry.includeArchive };
+  });
+}
+
 export function parseWorkspace(value: unknown): Workspace {
   if (!record(value) || !text(value.notes, 10_000)) throw new Error('Invalid workspace');
   const output: Workspace = { notes: value.notes };
@@ -155,6 +184,7 @@ export function parseWorkspace(value: unknown): Workspace {
   if (value.profiles !== undefined) output.profiles = profiles(value.profiles);
   if (value.comparisons !== undefined) output.comparisons = comparisons(value.comparisons);
   if (value.collectionRules !== undefined) output.collectionRules = collectionRules(value.collectionRules);
+  if (value.filters !== undefined) output.filters = filters(value.filters);
   return output;
 }
 

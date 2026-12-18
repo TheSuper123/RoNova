@@ -37,3 +37,15 @@ test('saved comparisons avoid duplicate slots and rules preserve unmatched and a
   const three = { ...one, id: 'three', tags: ['soloist'] };
   assert.deepEqual(assignCollection([one, two, three], rule), [{ ...one, collection: 'Quiet games' }, two, three]);
 });
+
+test('saved library filters validate persisted choices and exclude archives unless requested', async () => {
+  const { filterWorkspaceGames } = await import('../packages/shared/workspace.ts');
+  const filter = { id: 'my-filter', title: 'Weekend', query: 'solo', mode: 'solo', collection: 'puzzles', includeArchive: false };
+  assert.deepEqual(parseWorkspace({ notes: '', filters: [filter] }).filters, [filter]);
+  assert.throws(() => parseWorkspace({ notes: '', filters: [{ ...filter, mode: 'unknown' }] }));
+  const game = { id: 'one', title: 'Game', url: 'https://www.roblox.com/games/1', tags: ['Solo'], note: '',
+    collection: 'Puzzles', mode: 'solo' };
+  const archived = { ...game, id: 'two', archived: true };
+  assert.deepEqual(filterWorkspaceGames([game, archived], filter), [game]);
+  assert.deepEqual(filterWorkspaceGames([game, archived], { ...filter, includeArchive: true }), [game, archived]);
+});

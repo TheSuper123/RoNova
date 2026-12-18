@@ -58,6 +58,14 @@ await withDemoServices(async ({ root, token, code }) => {
     page.once('dialog', (dialog) => dialog.accept());
     await page.getByRole('button', { name: 'Apply rule (1)' }).click();
     await page.getByRole('listitem').filter({ hasText: 'Puzzle Game' }).getByText('Quiet games', { exact: false }).waitFor();
+    await page.getByLabel('Filter by collection').fill('Quiet games');
+    await page.getByLabel('Filter preset name').fill('Quiet picks');
+    await page.getByRole('button', { name: 'Save filter preset' }).click();
+    await page.getByText('Library filter presets saved.').waitFor();
+    await page.getByLabel('Filter by collection').fill('');
+    await page.getByRole('link', { name: 'Arcade Game' }).waitFor();
+    await page.getByRole('button', { name: 'Load preset' }).click();
+    await page.getByRole('link', { name: 'Arcade Game' }).waitFor({ state: 'hidden' });
     await page.getByLabel('Template title').fill('Review checklist');
     await page.getByLabel('Template text').fill('Write review notes');
     await page.getByRole('button', { name: 'Save template' }).click();
