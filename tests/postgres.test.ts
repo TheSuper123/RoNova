@@ -9,7 +9,7 @@ import { SimulatedPatronite } from '../apps/api/patronite.ts';
 test('PostgreSQL migrations, RLS, sessions and workspace lifecycle work as the runtime role', async () => {
   const local = new PGlite();
   try {
-    for (const migration of ['001_workspace.sql', '002_runtime_role.sql']) {
+    for (const migration of ['001_workspace.sql', '002_runtime_role.sql', '003_revision_limits.sql']) {
       const file = new URL('../apps/api/migrations/' + migration, import.meta.url);
       await local.exec(await readFile(file, 'utf8'));
     }
@@ -42,7 +42,7 @@ test('PostgreSQL migrations, RLS, sessions and workspace lifecycle work as the r
     await local.exec("BEGIN; SELECT set_config('ronova.account_id', 'bob', true)");
     assert.deepEqual((await local.query('SELECT * FROM ronova.revisions')).rows, []);
     await assert.rejects(local.query(
-      "INSERT INTO ronova.revisions VALUES ('alice', 2, '{\"notes\": \"wrong owner\"}')",
+      "INSERT INTO ronova.revisions(account_id, version, data) VALUES ('alice', 2, '{\"notes\": \"wrong owner\"}')",
     ), /row-level security/);
     await local.exec('ROLLBACK');
 

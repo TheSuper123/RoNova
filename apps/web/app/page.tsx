@@ -175,6 +175,7 @@ export default function Page() {
         </section>
         {plan.pro && <section className="panel" id="history">
           <h2>Revision history</h2>
+          <p>RoNova keeps your last 50 revisions.</p>
           <button className="secondary" disabled={busy} onClick={() => void perform(async () => {
             const revisions = await request<Revision[]>('history');
             setHistory(revisions);

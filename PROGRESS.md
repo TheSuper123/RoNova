@@ -93,3 +93,8 @@
 
 - Panel Pro importuje kopię biblioteki rozszerzenia jako nową rewizję i eksportuje ją do tego samego formatu. Użytkownik może wyszukiwać zapisy w panelu. Transfer zachowuje dane Passport i nadal wymaga uprawnienia serwerowego. To transfer plikowy z udziałem użytkownika. Automatyczny sync rozszerzenia pozostaje otwarty.
 - Przeszły 23 testy, build panelu i testy HTTP i Chromium. Chromium potwierdził import biblioteki, jej zapis i pobranie kopii.
+
+## Limity i retencja
+
+- Zapis workspace jest ograniczony transakcyjnie do 12 rewizji na minutę na konto. Każdy zapis zachowuje ostatnie 50 rewizji. Proxy HTTP ma dodatkowy limit w obrębie procesu i ograniczoną pamięć liczników. Dla wdrożenia wieloinstancyjnego nadal potrzebny jest wspólny limit na brzegu sieci.
+- Przeszło 25 testów, w tym retencja, odtworzenie po przekroczeniu limitu i migracje PostgreSQL. `npm audit` nie zgłosił podatności w aktualnie zainstalowanych zależnościach.

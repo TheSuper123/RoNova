@@ -153,3 +153,19 @@ test('structured workspace validates data, restores into a new revision and revo
   assert.equal((await request('/workspace', 'GET', undefined, secondSession)).status, 401);
   assert.equal((await request('/me/entitlements', 'GET', undefined, other)).status, 200);
 });
+
+test('workspace blocks excess writes and retains only the newest 50 revisions', async (t) => {
+  const { api, adapter, publish, request, advance } = await fixture(t);
+  publish(1, [{ ...firstPayment, endsAt: 10_000_000 }]);
+  await request('/billing/link', 'POST', { code: adapter.issueLink('alice', 'patron') });
+  for (let version = 0; version < 52; version++) {
+    if (version && version % 12 === 0) {
+      assert.throws(() => api.sync('alice', version, { notes: 'too soon' }), { status: 429 });
+      advance(15 + version * 60_000);
+    }
+    api.sync('alice', version, { notes: String(version) });
+  }
+  assert.equal(api.history('alice').length, 50);
+  assert.equal(api.history('alice').at(-1)?.version, 3);
+  assert.throws(() => api.restore('alice', 1, 52), { status: 404 });
+});

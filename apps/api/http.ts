@@ -1,3 +1,4 @@
+import { RequestBudget } from './limits.ts';
 import { createServer, type IncomingMessage } from 'node:http';
 import { parseWorkspace, type Workspace } from '../../packages/shared/workspace.ts';
 import type { PostgresRoNova } from './postgres.ts';
@@ -29,6 +30,7 @@ function revisionNumber(value: unknown): value is number {
 }
 
 export function createApi(service: RoNova | PostgresRoNova) {
+  const requestBudget = new RequestBudget({ maximum: 180, windowMs: 60_000, capacity: 4096 });
   return createServer({ requestTimeout: 15_000 }, async (request, response) => {
     response.setHeader('content-type', 'application/json; charset=utf-8');
     response.setHeader('cache-control', 'no-store');
@@ -37,6 +39,11 @@ export function createApi(service: RoNova | PostgresRoNova) {
       if (request.headers.origin) throw new RequestError(403, 'Cross-origin access disabled');
       const route = `${request.method} ${request.url}`;
       if (route === 'GET /v1/status') return response.end(JSON.stringify({ status: 'ok' }));
+      const wait = requestBudget.consume(request.socket.remoteAddress ?? 'unknown', Date.now());
+      if (wait) {
+        response.setHeader('retry-after', String(wait));
+        throw new RequestError(429, 'Too many requests');
+      }
       const account = await service.authenticate(request.headers.authorization);
       let result: unknown;
       switch (route) {

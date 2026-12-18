@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import type { Workspace } from '../../packages/shared/workspace.ts';
+import { workspaceLimits } from './limits.ts';
 import { RequestError } from './service.ts';
 import type { Patronage, PatroniteAdapter } from './patronite.ts';
 import { getEntitlements, validatePatronage } from './subscriptions.ts';
@@ -148,7 +149,15 @@ export class PostgresRoNova {
     );
     if (Number(rows[0]?.version ?? 0) !== baseVersion) throw new RequestError(409, 'Workspace is out of date');
     const version = baseVersion + 1;
-    await db.query('INSERT INTO ronova.revisions VALUES ($1, $2, $3)', [account, version, data]);
+    const counts = await db.query<{ count: string }>(`SELECT count(*) AS count FROM ronova.revisions
+      WHERE account_id = $1 AND created_at > statement_timestamp() - $2 * interval '1 millisecond'`,
+      [account, workspaceLimits.windowMs]);
+    if (Number(counts.rows[0]?.count ?? 0) >= workspaceLimits.writesInWindow) {
+      throw new RequestError(429, 'Workspace write limit reached');
+    }
+    await db.query('INSERT INTO ronova.revisions(account_id, version, data) VALUES ($1, $2, $3)', [account, version, data]);
+    await db.query('DELETE FROM ronova.revisions WHERE account_id = $1 AND version <= $2',
+      [account, version - workspaceLimits.maximumRevisions]);
     return { version, data };
   }
 

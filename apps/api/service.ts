@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { workspaceLimits } from './limits.ts';
 import { getEntitlements, validatePatronage } from './subscriptions.ts';
 import { DatabaseSync } from 'node:sqlite';
 import type { Workspace } from '../../packages/shared/workspace.ts';
@@ -46,6 +47,11 @@ export class RoNova {
         version INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (account_id, version)
       );
     `);
+    const columns = this.db.prepare('PRAGMA table_info(revisions)').all();
+    if (!columns.some(({ name }) => name === 'created_at')) {
+      this.db.exec('ALTER TABLE revisions ADD COLUMN created_at INTEGER NOT NULL DEFAULT 0');
+    }
+    this.db.exec('CREATE INDEX IF NOT EXISTS revisions_account_time ON revisions(account_id, created_at)');
   }
 
   // Local demo and tests provision sessions directly. No public token issuer exists.
@@ -156,7 +162,15 @@ export class RoNova {
       const current = this.db.prepare('SELECT max(version) AS version FROM revisions WHERE account_id = ?')
         .get(accountId);
       if (Number(current?.version ?? 0) !== baseVersion) throw new RequestError(409, 'Workspace is out of date');
-      this.db.prepare('INSERT INTO revisions VALUES (?, ?, ?)').run(accountId, baseVersion + 1, JSON.stringify(data));
+      const now = this.now();
+      const writes = this.db.prepare('SELECT count(*) AS count FROM revisions WHERE account_id = ? AND created_at > 0 AND created_at > ?')
+        .get(accountId, now - workspaceLimits.windowMs);
+      if (Number(writes?.count ?? 0) >= workspaceLimits.writesInWindow) throw new RequestError(429, 'Workspace write limit reached');
+      const version = baseVersion + 1;
+      this.db.prepare('INSERT INTO revisions(account_id, version, data, created_at) VALUES (?, ?, ?, ?)')
+        .run(accountId, version, JSON.stringify(data), now);
+      this.db.prepare('DELETE FROM revisions WHERE account_id = ? AND version <= ?')
+        .run(accountId, version - workspaceLimits.maximumRevisions);
       this.db.exec('COMMIT');
       return { version: baseVersion + 1, data };
     } catch (error) {
