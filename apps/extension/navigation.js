@@ -24,6 +24,7 @@ export function initNavigation() {
   }
 
   window.addEventListener('hashchange', render);
+  document.addEventListener('ronova-language', render);
   new MutationObserver(render).observe(discoverLink, { attributes: true, attributeFilter: ['hidden'] });
   render();
 }

@@ -15,6 +15,6 @@ export function comparisonRows(games) {
     ['Genre', 'genre'], ['Language', 'language'], ['Game mode', 'mode'],
     ['Your rating', 'rating'], ['Personal goal', 'goal'],
   ].map(([label, key]) => ({
-    label, values: games.map((game) => game[key] == null || game[key] === '' ? 'Unknown' : String(game[key])),
+    label, values: games.map((game) => game[key] == null || game[key] === '' ? null : String(game[key])),
   }));
 }

@@ -1,3 +1,4 @@
+import { initLocale, t } from './locale.js';
 import { initSync } from './sync-ui.js';
 import { initNavigation } from './navigation.js';
 import { initReminders } from './reminders-ui.js';
@@ -11,6 +12,7 @@ import { downloadJson, initSettings } from './settings-ui.js';
 import { initDiscover } from './discover-ui.js';
 import { gameFields, passportFields, visibleGames } from './model.js';
 
+initLocale();
 const key = 'library.v1';
 const form = document.querySelector('#game-form');
 const submit = document.querySelector('#save');
@@ -42,7 +44,7 @@ async function load() {
 function resetForm() {
   editing = null;
   form.reset();
-  submit.textContent = 'Save game';
+  submit.textContent = t('Save game');
   cancel.hidden = true;
 }
 
@@ -58,7 +60,7 @@ function edit(game) {
   for (const name of ['favorite', 'pinned', 'archived']) {
     form.elements.namedItem(name).checked = Boolean(game[name]);
   }
-  submit.textContent = 'Save changes';
+  submit.textContent = t('Save changes');
   cancel.hidden = false;
   form.elements.namedItem('title').focus();
 }
@@ -67,7 +69,7 @@ function button(label, action) {
   const element = document.createElement('button');
   element.type = 'button';
   element.className = 'secondary';
-  element.textContent = label;
+  element.textContent = t(label);
   element.addEventListener('click', action);
   return element;
 }
@@ -76,13 +78,13 @@ function render() {
   renderDiscover();
   const selected = collection.value;
   const collections = [...new Set(games.map((game) => game.collection).filter(Boolean))].sort();
-  collection.replaceChildren(new Option('All collections', ''),
+  collection.replaceChildren(new Option(t('All collections'), ''),
     ...collections.map((name) => new Option(name, name)));
   collection.value = collections.includes(selected) ? selected : '';
   const visible = visibleGames(games, { query: query.value, scope: scope.value, collection: collection.value });
   list.replaceChildren();
   empty.hidden = visible.length > 0;
-  empty.textContent = games.length ? 'No games match this search.' : 'No saved games yet.';
+  empty.textContent = t(games.length ? 'No games match this search.' : 'No saved games yet.');
   for (const game of visible) {
     const item = document.createElement('li');
     const link = document.createElement('a');
@@ -119,7 +121,7 @@ async function update(transform, success) {
       games = next;
     });
     render();
-    status.textContent = success;
+    status.textContent = t(success);
     return true;
   } catch (error) {
     status.textContent = error.message || 'The library could not be updated.';
@@ -148,6 +150,10 @@ form.addEventListener('submit', async (event) => {
   }
 });
 cancel.addEventListener('click', resetForm);
+document.addEventListener('ronova-language', () => {
+  submit.textContent = t(editing ? 'Save changes' : 'Save game');
+  render();
+});
 query.addEventListener('input', render);
 scope.addEventListener('change', render);
 collection.addEventListener('change', render);

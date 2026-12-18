@@ -130,3 +130,8 @@
 
 - Panel tworzy, edytuje i usuwa prywatne szablony w ramach wersjonowanego workspace. Użycie szablonu dopisuje treść do edytowanej notatki bez automatycznego zapisu. Backend sprawdza uprawnienie i wersję.
 - Build i test Chromium przeszły. Test dodatkowo zapisał szablon i użył go w notatce.
+
+## Język rozszerzenia
+
+- Panel rozszerzenia pozwala przełączać EN/PL i zapamiętuje wybór. Przetłumaczono nawigację, formularze i główne widoki z obsługą atrybutu lang. Wpisy użytkownika zachowują oryginalną treść.
+- Przeszły 34 testy i próba przełączenia języka w Chromium. Tłumaczenie wszystkich komunikatów szczegółowych, popupu i panelu webowego pozostaje otwarte.

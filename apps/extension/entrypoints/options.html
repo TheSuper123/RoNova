@@ -154,7 +154,7 @@
       </details>
       <label><input id="radar-rights" type="checkbox"> I can use these observations</label>
       <label>Import observations <input type="file" id="radar-input" accept=".json,application/json"></label>
-      <label>Period <select id="radar-range"><option>24h</option><option selected>7d</option><option>30d</option><option>90d</option></select></label>
+      <label>Period <select id="radar-range"><option value="24h">24h</option><option value="7d" selected>7d</option><option>30d</option><option>90d</option></select></label>
       <button class="secondary" type="button" id="radar-clear">Clear observations</button>
       <p role="status" id="radar-status"></p>
       <ul id="radar-results"></ul>
@@ -202,6 +202,7 @@
       <h2 id="appearance-title">Appearance</h2>
       <form id="appearance-form">
         <div class="fields">
+          <label>Language <select id="display-language"><option value="en">English</option><option value="pl">Polski</option></select></label>
           <label>Theme <select name="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
           <label>Text size <select name="scale"><option value="normal">Default</option><option value="large">Large</option><option value="largest">Extra large</option></select></label>
           <label>Spacing <select name="density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>

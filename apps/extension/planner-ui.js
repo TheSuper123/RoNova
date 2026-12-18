@@ -1,3 +1,4 @@
+import { t } from './locale.js';
 import { appendJournal, beginSession, elapsed, emptyPlanner, finishSession, togglePause } from './planner.js';
 
 const key = 'planner.v1';
@@ -20,13 +21,13 @@ export function initPlanner() {
 
   function tick() {
     const active = state.active;
-    timer.textContent = active ? `${duration(elapsed(active, Date.now()))} / ${duration(active.target)}` : 'No session running';
-    target.textContent = active && elapsed(active, Date.now()) >= active.target ? 'Planned time reached.' : '';
+    timer.textContent = active ? `${duration(elapsed(active, Date.now()))} / ${duration(active.target)}` : t('No session running');
+    target.textContent = active && elapsed(active, Date.now()) >= active.target ? t('Planned time reached.') : '';
   }
 
   function render() {
     pause.disabled = finish.disabled = !state.active;
-    pause.textContent = state.active?.startedAt === null ? 'Resume' : 'Pause';
+    pause.textContent = state.active?.startedAt === null ? t('Resume') : t('Pause');
     sessionForm.querySelector('button').disabled = !!state.active;
     journal.replaceChildren();
     for (const entry of state.journal) {
@@ -52,7 +53,7 @@ export function initPlanner() {
         await chrome.storage.local.set({ [key]: next });
         state = next;
       });
-      status.textContent = success;
+      status.textContent = t(success);
       render();
       return true;
     } catch (error) {
@@ -86,5 +87,6 @@ export function initPlanner() {
     state = changes[key].newValue ?? emptyPlanner();
     render();
   });
+  document.addEventListener('ronova-language', render);
   setInterval(tick, 1000);
 }

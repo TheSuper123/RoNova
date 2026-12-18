@@ -1,3 +1,4 @@
+import { t } from './locale.js';
 import { classifyLink, defaultAppearance, importAppearance, validateAppearance } from './preferences.js';
 
 const key = 'appearance.v1';
@@ -39,7 +40,7 @@ export function initSettings() {
     try {
       await chrome.storage.local.set({ [key]: next });
       apply(next);
-      message.textContent = 'Appearance updated.';
+      message.textContent = t('Appearance updated.');
     } catch {
       message.textContent = 'Could not save your settings.';
     }

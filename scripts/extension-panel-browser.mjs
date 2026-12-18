@@ -67,6 +67,13 @@ try {
   await page.getByRole('button', { name: 'Finish and log' }).click();
   await page.getByRole('listitem').filter({ hasText: 'Test session' }).waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await page.getByRole('link', { name: 'Appearance' }).click();
+  await page.locator('#display-language').selectOption('pl');
+  await page.getByRole('heading', { name: 'Wygląd', exact: true, level: 1 }).waitFor();
+  await page.getByRole('link', { name: 'Biblioteka' }).click();
+  await page.getByRole('heading', { name: 'Zapisane gry' }).waitFor();
+  await page.getByRole('link', { name: 'Puzzle Game' }).waitFor();
+  assert.equal(await page.locator('html').getAttribute('lang'), 'pl');
   assert.deepEqual(errors, []);
   console.log('Options panel passed in Chromium with mock extension storage: library, Discover, Appearance, Shield and Planner.');
 } finally {

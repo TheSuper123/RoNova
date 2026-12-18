@@ -1,3 +1,4 @@
+import { t } from './locale.js';
 import { comparisonRows, rankGames } from './discover.js';
 
 const labels = { genre: 'genre', language: 'language', mode: 'game mode' };
@@ -24,19 +25,19 @@ export function initDiscover(readGames) {
     const games = readGames().filter((game) => !game.archived && selected.has(game.id));
     comparison.replaceChildren();
     if (games.length < 2) {
-      comparison.textContent = 'Select two to four games to compare.';
+      comparison.textContent = t('Select two to four games to compare.');
       return;
     }
     const table = document.createElement('table');
-    cell(table, 'caption', 'Comparison using your Game Passport entries');
+    cell(table, 'caption', t('Comparison using your Game Passport entries'));
     const header = table.createTHead().insertRow();
-    cell(header, 'th', 'Criterion', 'col');
+    cell(header, 'th', t('Criterion'), 'col');
     for (const game of games) cell(header, 'th', game.title, 'col');
     const body = table.createTBody();
     for (const row of comparisonRows(games)) {
       const line = body.insertRow();
-      cell(line, 'th', row.label, 'row');
-      for (const value of row.values) cell(line, 'td', value);
+      cell(line, 'th', t(row.label), 'row');
+      for (const value of row.values) cell(line, 'td', value ?? t('Unknown'));
     }
     comparison.append(table);
   }
@@ -72,7 +73,7 @@ export function initDiscover(readGames) {
       }
       results.append(row);
     }
-    if (!ranked.length) cell(results, 'li', 'Save a game in your library to get started.');
+    if (!ranked.length) cell(results, 'li', t('Save a game in your library to get started.'));
     renderComparison();
   }
 
@@ -81,7 +82,7 @@ export function initDiscover(readGames) {
       await chrome.storage.local.set({ [preferenceKey]: { enabled: nextEnabled, preferences: nextPreferences } });
       enabled = nextEnabled;
       preferences = nextPreferences;
-      feedback.textContent = 'Preferences saved.';
+      feedback.textContent = t('Preferences saved.');
       render();
     } catch {
       feedback.textContent = 'Could not save your preferences.';

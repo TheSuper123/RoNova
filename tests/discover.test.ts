@@ -14,6 +14,6 @@ test('Discover uses explicit matches and excludes archives', () => {
 
 test('comparison distinguishes missing values and personal ratings', () => {
   const rows = comparisonRows([{ rating: 5, genre: 'Puzzle' }, { mode: 'solo', rating: null }]);
-  assert.deepEqual(rows[0], { label: 'Genre', values: ['Puzzle', 'Unknown'] });
-  assert.deepEqual(rows[3], { label: 'Your rating', values: ['5', 'Unknown'] });
+  assert.deepEqual(rows[0], { label: 'Genre', values: ['Puzzle', null] });
+  assert.deepEqual(rows[3], { label: 'Your rating', values: ['5', null] });
 });
