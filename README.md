@@ -29,7 +29,7 @@ Wpłata i połączenie z Patronite są symulowane. Dane demo znikają po zatrzym
 
 ## Rozszerzenie Chromium
 
-W przeglądarce obsługującej rozszerzenia rozpakowane otwórz `chrome://extensions`, włącz tryb deweloperski i wybierz katalog `apps/extension`. Z menu rozszerzenia otwórz bibliotekę. Możesz samodzielnie zapisywać, edytować, wyszukiwać i usuwać gry oraz pobrać kopię biblioteki w JSON. Rozszerzenie przechowuje zapisy lokalnie i działa bez konta.
+W przeglądarce obsługującej rozszerzenia rozpakowane otwórz `chrome://extensions`, włącz tryb deweloperski i uruchom `npm run build:extension` i wybierz katalog `apps/extension/.output/chrome-mv3`. Z menu rozszerzenia otwórz bibliotekę. Możesz samodzielnie zapisywać, edytować, wyszukiwać i usuwać gry oraz pobrać kopię biblioteki w JSON. Rozszerzenie przechowuje zapisy lokalnie i działa bez konta.
 
 ## Panel webowy
 

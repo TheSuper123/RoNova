@@ -1,9 +1,0 @@
-{
-  "manifest_version": 3,
-  "name": "RoNova",
-  "description": "A private, local library for your Roblox games.",
-  "version": "0.1.0",
-  "permissions": ["storage"],
-  "action": {"default_popup": "popup.html"},
-  "options_ui": {"page": "library.html", "open_in_tab": true}
-}

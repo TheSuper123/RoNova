@@ -11,7 +11,10 @@
     "build:web": "next build apps/web --webpack",
     "start:web": "next start apps/web -H 127.0.0.1 -p 3001",
     "dev:web": "next dev apps/web -H 127.0.0.1 -p 3001",
-    "test:web": "node scripts/web-smoke.mjs"
+    "test:web": "node scripts/web-smoke.mjs",
+    "build:extension": "cd apps/extension && wxt build",
+    "typecheck:extension": "cd apps/extension && wxt prepare && tsc -p tsconfig.json",
+    "check:extension": "node scripts/check-extension.mjs"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -22,6 +25,8 @@
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "typescript": "5.9.3"
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "5.9.3",
+    "wxt": "0.21.5"
   }
 }

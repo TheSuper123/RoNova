@@ -47,3 +47,8 @@
 - Dodano panel Next.js/React z widokiem konta, notatką Pro i historią rewizji, odtwarzaniem, eksportem i usuwaniem konta. Diagnostyka trybu demo jasno oznacza symulowane wpłaty.
 - Tryb demo ograniczono do pętli zwrotnej i jawnego włączenia. Trasy panelu weryfikują pochodzenie operacji zapisu, zapisują token sesji w ciasteczku HttpOnly/SameSite Strict i kierują wyłącznie do wskazanych tras API.
 - Build Next.js, sprawdzanie typów i `npm run test:web` przeszły. Test objął nieprawidłowe pochodzenie, sesję, aktywację Pro, zapis, konflikt i unieważnienie sesji. Logowanie produkcyjne pozostaje osobnym zadaniem.
+
+## Pakiet rozszerzenia
+
+- Rozszerzenie buduje się przez WXT jako Manifest V3. Popup React/TypeScript umożliwia szybki ręczny zapis do tej samej biblioteki. Nie wymaga uprawnień do kart ani dostępu do stron. Panel opcji zachowuje dotychczasowe moduły.
+- Przeszły sprawdzanie typów, build WXT i kontrola manifestu/CSP. Start paczki w zarządzanym Chromium pozostaje zablokowany przez politykę administratora.
