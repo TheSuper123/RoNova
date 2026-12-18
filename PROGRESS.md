@@ -62,3 +62,8 @@
 
 - Zweryfikowany import kopii v1 odtwarza starsze i obecne wpisy Passport. Nieprawidłowe linki lub duplikaty odrzucają całą kopię przed zapisem. Przywracanie oraz wyczyszczenie biblioteki wymagają świadomego potwierdzenia w interfejsie.
 - Siedemnaście testów, pakowanie WXT i kontrola manifestu przeszły.
+
+## Lokalny Market planner
+
+- Własna lista z etykietami, kosztami wpisanymi ręcznie, budżetem i odnośnikami do oficjalnych kart. Brak ceny jest oddzielony od zera i widoczny przy kalkulacji. Moduł nie wykonuje transakcji ani nie pobiera cen.
+- Dziewiętnaście testów, build WXT i kontrola manifestu przeszły. Alerty cenowe pozostają zależne od autoryzacji źródła.

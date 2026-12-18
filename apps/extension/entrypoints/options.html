@@ -16,6 +16,7 @@
         <a href="#library">Library</a>
         <a href="#discover" id="discover-nav">Discover</a>
         <a href="#planner">Planner</a>
+        <a href="#market">Market planner</a>
         <a href="#appearance">Appearance</a>
         <a href="#shield">Shield</a>
       </nav>
@@ -103,6 +104,26 @@
       </form>
       <p id="planner-status" role="status"></p>
       <ul id="journal"></ul>
+    </section>
+    <section id="market" aria-labelledby="market-title">
+      <h2 id="market-title">Market planner</h2>
+      <p>Keep a local list of items and compare costs using the prices you enter.</p>
+      <form id="budget-form">
+        <label>Budget (Robux) <input name="budget" inputmode="numeric" maxlength="8"></label>
+        <button type="submit" class="secondary">Save budget</button>
+      </form>
+      <p id="market-overview"></p>
+      <form id="market-form">
+        <div class="fields">
+          <label>Item <input name="title" maxlength="100" required></label>
+          <label>Label <input name="label" maxlength="60"></label>
+          <label>Official item link <input name="url" type="url" maxlength="2048"></label>
+          <label>Price (Robux) <input name="price" inputmode="numeric" maxlength="8"></label>
+        </div>
+        <button type="submit">Add to planner</button>
+      </form>
+      <p id="market-status" role="status"></p>
+      <ul id="market-items"></ul>
     </section>
     <section id="appearance" aria-labelledby="appearance-title">
       <h2 id="appearance-title">Appearance</h2>

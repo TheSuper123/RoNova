@@ -1,3 +1,4 @@
+import { initMarket } from './market-ui.js';
 import { parseLibraryBackup } from './library-backup.js';
 import { initPlanner } from './planner-ui.js';
 import { downloadJson, initSettings } from './settings-ui.js';
@@ -19,6 +20,7 @@ let editing = null;
 const renderDiscover = initDiscover(() => games);
 initSettings();
 initPlanner();
+initMarket();
 
 async function load() {
   const data = await chrome.storage.local.get(key);
