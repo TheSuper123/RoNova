@@ -33,14 +33,29 @@ export class PostgresRoNova {
     return rows[0].id;
   }
 
-  async provisionSession(account: string) {
+  async provisionSession(account: string, exchange?: { nonce: string; expires: number }) {
     const token = randomBytes(32).toString('base64url');
     await this.asAccount(account, async (db) => {
+      if (exchange) {
+        const { rows } = await db.query<{ claimed: boolean }>(
+          'SELECT ronova.claim_identity_exchange($1, $2) AS claimed',
+          [exchange.nonce, new Date(exchange.expires)],
+        );
+        if (!rows[0]?.claimed) throw new RequestError(401, 'Invalid or expired identity exchange');
+      }
       await db.query('INSERT INTO ronova.accounts(id) VALUES ($1) ON CONFLICT DO NOTHING', [account]);
       await db.query(`INSERT INTO ronova.sessions(digest, account_id, expires_at)
         VALUES ($1, $2, statement_timestamp() + interval '1 hour')`, [digest(token), account]);
     });
     return token;
+  }
+
+  async revokeSession(header: string | undefined) {
+    const account = await this.authenticate(header);
+    const token = header!.slice('Bearer '.length);
+    await this.asAccount(account, async (db) => {
+      await db.query('DELETE FROM ronova.sessions WHERE account_id = $1 AND digest = $2', [account, digest(token)]);
+    });
   }
 
   private async asAccount<T>(id: string, operation: (client: Client) => Promise<T>) {

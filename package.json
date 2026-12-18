@@ -18,10 +18,13 @@
     "demo:postgres": "node apps/api/postgres-demo.ts",
     "typecheck:api": "tsc -p apps/api/tsconfig.json",
     "test:browser": "node scripts/web-browser.mjs",
-    "test:extension-ui": "node scripts/extension-panel-browser.mjs"
+    "test:extension-ui": "node scripts/extension-panel-browser.mjs",
+    "start:api": "node apps/api/local-production.ts",
+    "test:oidc": "node scripts/oidc-browser.mjs"
   },
   "dependencies": {
     "next": "16.5.3",
+    "openid-client": "6.9.1",
     "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

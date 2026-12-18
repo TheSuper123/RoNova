@@ -1,3 +1,4 @@
+import { verifyIdentity } from '../../packages/shared/identity-assertion.ts';
 import { RequestBudget } from './limits.ts';
 import { createServer, type IncomingMessage } from 'node:http';
 import { parseWorkspace, type Workspace } from '../../packages/shared/workspace.ts';
@@ -29,7 +30,9 @@ function revisionNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
-export function createApi(service: RoNova | PostgresRoNova) {
+export function createApi(service: RoNova | PostgresRoNova, identity?: {
+  key: Buffer; issue: (assertion: { account: string; nonce: string; expires: number }) => Promise<string>;
+}) {
   const requestBudget = new RequestBudget({ maximum: 180, windowMs: 60_000, capacity: 4096 });
   return createServer({ requestTimeout: 15_000 }, async (request, response) => {
     response.setHeader('content-type', 'application/json; charset=utf-8');
@@ -43,6 +46,13 @@ export function createApi(service: RoNova | PostgresRoNova) {
       if (wait) {
         response.setHeader('retry-after', String(wait));
         throw new RequestError(429, 'Too many requests');
+      }
+      if (route === 'POST /v1/identity/exchange' && identity) {
+        const { assertion } = await readObject(request, 1024);
+        const verified = typeof assertion === 'string' && verifyIdentity(assertion, identity.key);
+        if (!verified) throw new RequestError(401, 'Invalid or expired identity exchange');
+        const token = await identity.issue(verified);
+        return response.end(JSON.stringify({ token }));
       }
       const account = await service.authenticate(request.headers.authorization);
       let result: unknown;
@@ -84,6 +94,10 @@ export function createApi(service: RoNova | PostgresRoNova) {
           result = await service.restore(account, version, baseVersion);
           break;
         }
+        case 'POST /v1/account/revoke-session':
+          await service.revokeSession(request.headers.authorization);
+          response.statusCode = 204;
+          return response.end();
         case 'POST /v1/account/revoke-sessions':
           await service.revokeSessions(account);
           response.statusCode = 204;

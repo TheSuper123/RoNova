@@ -9,7 +9,7 @@ import { SimulatedPatronite } from '../apps/api/patronite.ts';
 test('PostgreSQL migrations, RLS, sessions and workspace lifecycle work as the runtime role', async () => {
   const local = new PGlite();
   try {
-    for (const migration of ['001_workspace.sql', '002_runtime_role.sql', '003_revision_limits.sql']) {
+    for (const migration of ['001_workspace.sql', '002_runtime_role.sql', '003_revision_limits.sql', '004_identity_exchanges.sql']) {
       const file = new URL('../apps/api/migrations/' + migration, import.meta.url);
       await local.exec(await readFile(file, 'utf8'));
     }
@@ -26,6 +26,12 @@ test('PostgreSQL migrations, RLS, sessions and workspace lifecycle work as the r
     const service = new PostgresRoNova({ database, adapter, profile: 'creator', tier: 'pro' });
     const bearer = 'Bearer ' + await service.provisionSession('alice');
     await service.provisionSession('bob');
+    assert.equal(await service.authenticate(bearer), 'alice');
+    const exchange = { nonce: 'a'.repeat(24), expires: Date.now() + 15_000 };
+    const newSession = 'Bearer ' + await service.provisionSession('alice', exchange);
+    await assert.rejects(service.provisionSession('alice', exchange), { status: 401 });
+    await service.revokeSession(newSession);
+    await assert.rejects(service.authenticate(newSession), { status: 401 });
     assert.equal(await service.authenticate(bearer), 'alice');
     const payment = { id: 'one', tier: 'pro', state: 'paid' as const,
       startsAt: Date.now() - 10_000, endsAt: Date.now() + 60_000 };

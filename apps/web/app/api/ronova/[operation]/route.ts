@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const cookieName = 'ronova_demo_session';
-const upstream = 'http://127.0.0.1:3000';
+import { apiOrigin, webMode } from '../../../identity-config';
+
 const operations = {
   entitlements: ['GET', 'me/entitlements'],
   link: ['POST', 'billing/link'],
@@ -39,23 +39,31 @@ async function readBody(request: NextRequest, limit: number) {
 }
 
 async function handler(request: NextRequest, context: { params: Promise<{ operation: string }> }) {
-  // The token exchange is available only in the explicitly enabled loopback demo.
-  if (process.env.RONOVA_WEB_DEMO !== '1' || request.nextUrl.hostname !== 'localhost'
-      || request.headers.get('host') !== 'localhost:3001') {
-    return json('The local demo is disabled.', 404);
+  const mode = webMode();
+  if (!mode || request.headers.get('host') !== new URL(mode.origin).host) {
+    return json('This service is unavailable.', 404);
   }
-  if (request.method !== 'GET' && request.headers.get('origin') !== 'http://localhost:3001') {
+  const cookieName = mode.cookie;
+  if (request.method !== 'GET' && request.headers.get('origin') !== mode.origin) {
     return json('Cross-origin request rejected.', 403);
   }
   const { operation } = await context.params;
   try {
     if (operation === 'logout' && request.method === 'POST') {
+      const token = request.cookies.get(cookieName)?.value;
+      if (token) {
+        const revoked = await fetch(apiOrigin + '/v1/account/revoke-session', {
+          method: 'POST', headers: { authorization: `Bearer ${token}` },
+          cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(3000),
+        });
+        if (!revoked.ok && revoked.status !== 401) return json('Sign-out unavailable.', 503);
+      }
       const response = new NextResponse(null, { status: 204, headers });
       response.cookies.delete(cookieName);
       return response;
     }
 
-    if (operation === 'login' && request.method === 'POST') {
+    if (operation === 'login' && request.method === 'POST' && !mode.secure) {
       let token: unknown;
       try {
         token = JSON.parse((await readBody(request, 1024)) ?? '').token;
@@ -65,7 +73,7 @@ async function handler(request: NextRequest, context: { params: Promise<{ operat
       if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(token)) {
         return json('Invalid demo token.', 400);
       }
-      const result = await fetch(upstream + '/v1/me/entitlements', {
+      const result = await fetch(apiOrigin + '/v1/me/entitlements', {
         headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(3000),
         cache: 'no-store', redirect: 'error',
       });
@@ -75,13 +83,13 @@ async function handler(request: NextRequest, context: { params: Promise<{ operat
       return response;
     }
 
-    if (!Object.hasOwn(operations, operation)) return json('Unknown operation.', 404);
+    if (!Object.hasOwn(operations, operation) || (mode.secure && operation === 'link')) return json('Unknown operation.', 404);
     const [method, path] = operations[operation as keyof typeof operations];
     if (request.method !== method) return json('Method not allowed.', 405);
     const token = request.cookies.get(cookieName)?.value;
     if (!token) return json('Sign in to your demo session.', 401);
     const body = method === 'POST' ? await readBody(request, 262_144) : undefined;
-    const result = await fetch(upstream + '/v1/' + path, {
+    const result = await fetch(apiOrigin + '/v1/' + path, {
       method, body, redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(3000),
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     });

@@ -151,6 +151,12 @@ export class RoNova {
     return this.sync(accountId, baseVersion, JSON.parse(String(row.data)));
   }
 
+  revokeSession(header: string | undefined) {
+    const accountId = this.authenticate(header);
+    this.db.prepare('DELETE FROM sessions WHERE account_id = ? AND digest = ?')
+      .run(accountId, digest(header!.slice('Bearer '.length)));
+  }
+
   revokeSessions(accountId: string) {
     this.db.prepare('DELETE FROM sessions WHERE account_id = ?').run(accountId);
   }

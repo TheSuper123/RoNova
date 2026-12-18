@@ -46,3 +46,11 @@ Testy wykorzystują lokalny silnik PostgreSQL przez PGlite i wykonują zapytania
 `npm run test:browser` uruchamia test interfejsu webowego w zainstalowanym Chromium. Domyślna ścieżka to `/usr/bin/chromium`, a inną można podać przez `RONOVA_CHROMIUM`. Tak jak test HTTP wymaga wcześniejszego buildu panelu i wolnych portów 3000 oraz 3001.
 
 Po `npm run build:extension` polecenie `npm run test:extension-ui` sprawdza ekran rozszerzenia w zwykłej karcie Chromium ze stubem magazynu. Test nie zastępuje instalacji Manifest V3 i testu alarmów w profilu, który dopuszcza rozszerzenia rozpakowane.
+
+## Logowanie OIDC w konfiguracji HTTPS
+
+Backend z PostgreSQL uruchamia `npm run start:api`. Proces wymaga `RONOVA_POSTGRES_URL` z migracjami i `RONOVA_IDENTITY_EXCHANGE_KEY` z 32 losowych bajtów w formacie base64url. API pozostaje na pętli zwrotnej i panel łączy się z nim po stronie serwera. Konto aplikacji PostgreSQL ma należeć do roli `ronova_runtime`.
+
+Panel wymaga `RONOVA_WEB_ORIGIN` z dokładnym adresem HTTPS usługi, `RONOVA_OIDC_ISSUER`, `RONOVA_OIDC_CLIENT_ID`, `RONOVA_OIDC_CLIENT_SECRET` oraz tej samej wartości `RONOVA_IDENTITY_EXCHANGE_KEY`. Zarejestruj u dostawcy wyłącznie powrót na ścieżkę `/api/identity/callback` w tym originie. Host przekazywany przez HTTPS proxy musi odpowiadać skonfigurowanemu originowi. Tryb z tokenami demo nie działa w konfiguracji HTTPS.
+
+Po buildzie `npm run test:oidc` sprawdza przepływ z lokalnym testowym dostawcą, TLS i Chromium. Wymaga OpenSSL. Konfiguracja zmiennych i przydzielenie praw do rzeczywistego dostawcy to osobny etap. Płatności w tym trybie pozostają wyłączone.

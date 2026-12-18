@@ -113,3 +113,9 @@
 
 - Panel ma osobne widoki z adresowaniem fragmentem URL, bieżącą pozycją nawigacji i obsługą ukrycia Discover. Układ dostosowuje się do wąskiego okna.
 - Build, 29 testów i Playwright na zbudowanym panelu potwierdziły zapis i odczyt biblioteki, porównania, preferencje, wygląd, Shield i timer. Test używa zwykłej karty z symulacją magazynu. Polityka Chromium nadal blokuje test właściwej instalacji i service workera.
+
+## Tożsamość w konfiguracji HTTPS
+
+- OIDC Authorization Code z PKCE, parametrami state i nonce oraz weryfikacją podpisu ID tokenu. Panel przekazuje backendowi krótkotrwałe podpisane potwierdzenie. PostgreSQL rejestruje jego jednokrotne użycie w tej samej transakcji co wystawienie sesji. Zwykłe wylogowanie unieważnia wybraną sesję.
+- Przeszło 31 testów, typy API, build Next.js, test HTTP, Chromium oraz lokalny test OIDC z TLS, odrzuceniem zmienionego state i ważnością ciasteczka. Osobna próba przez TCP z PostgreSQL 17 potwierdziła migracje, RLS, odrzucenie ponownego użycia potwierdzenia, konflikt równoległych zapisów i unieważnienie sesji.
+- Nie wykonano integracji z rzeczywistym dostawcą tożsamości i nie uruchomiono konfiguracji publicznej. Brak oficjalnego kontraktu Patronite nadal blokuje płatności.
