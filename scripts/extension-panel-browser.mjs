@@ -70,7 +70,7 @@ try {
   await page.getByRole('link', { name: 'Creator', exact: true }).click();
   await page.getByLabel('Project title').fill('Example release');
   await page.getByRole('button', { name: 'Add project' }).click();
-  await page.getByLabel('Project', { exact: true }).selectOption({ label: 'Example release' });
+  await page.locator('#creator-test-form select[name=project]').selectOption({ label: 'Example release' });
   for (const [passed, duration] of [['4', '15'], ['5', '12']]) {
     await page.getByLabel('Test name').fill('Smoke');
     await page.getByLabel('Passed', { exact: true }).fill(passed);

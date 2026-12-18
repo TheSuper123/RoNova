@@ -196,3 +196,8 @@
 
 - Wpisy rynku można aktualizować i sortować według ceny. Nieznane ceny pozostają po znanych. Skrót z wpisu wstępnie wypełnia ręczne przypomnienie i zostawia wybór terminu użytkownikowi. Nie pobiera cen ani nie wysyła ich do Roblox.
 - Przeszło 45 testów oraz scenariusz Chromium zmieniający cenę i otwierający ręczne przypomnienie.
+
+## Testy własnych projektów Creator
+
+- Projekty przechowują własne wyniki testów i porównują pomiary obejmujące ten sam zestaw przypadków. Dodano walidowany import kopii projektów wraz z checklistami i historią testów. Dane pozostają lokalne.
+- Przeszło 46 testów, pakowanie WXT i Chromium, w tym zapis dwóch przebiegów i obliczenie różnicy. Wstępną próbę Chromium zatrzymał selektor pola projektu w teście. Poprawiona próba przeszła.
