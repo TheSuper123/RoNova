@@ -44,3 +44,7 @@ legend { padding-inline: .35rem; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0 .75rem; }
 select { display: block; width: 100%; margin-top: .25rem; padding: .5rem; border: 1px solid var(--border); border-radius: .4rem; color: var(--text); background: var(--canvas); font: inherit; }
 input[type="checkbox"] { display: inline-block; width: auto; margin: 0 .25rem 0 0; accent-color: var(--accent); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+caption { text-align: left; padding-block-end: .5rem; color: var(--muted); }
+td, th { text-align: left; padding: .5rem; border-bottom: 1px solid var(--border); }

@@ -1,3 +1,4 @@
+import { initDiscover } from './discover-ui.js';
 import { gameFields, passportFields, visibleGames } from './model.js';
 
 const key = 'library.v1';
@@ -12,6 +13,7 @@ const empty = document.querySelector('#empty');
 const status = document.querySelector('#status');
 let games = [];
 let editing = null;
+const renderDiscover = initDiscover(() => games);
 
 async function load() {
   const data = await chrome.storage.local.get(key);
@@ -52,6 +54,7 @@ function button(label, action) {
 }
 
 function render() {
+  renderDiscover();
   const selected = collection.value;
   const collections = [...new Set(games.map((game) => game.collection).filter(Boolean))].sort();
   collection.replaceChildren(new Option('All collections', ''),

@@ -25,3 +25,8 @@
 - Przegląd wszystkich modułów i bramek zapisano w [backlogu](docs/backlog.md).
 - Game Passport obsługuje status, ocenę, cel, kolekcję, gatunek, język i tryb gry oraz ulubione, przypięcie i archiwizację. Starsze wpisy nadal są widoczne i edytowalne.
 - Osiem testów i kontrola składni modułu interfejsu przeszły.
+
+## Nova Discover
+
+- Porównanie 2–4 własnych gier, pola brakujące jako Unknown, lokalne preferencje i opt-in do rankingu z konkretnymi kryteriami. Bez zapytań do Roblox.
+- Dziesięć testów przeszło, w tym ranking i porównania.

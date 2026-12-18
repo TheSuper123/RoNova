@@ -53,6 +53,24 @@
       <p id="empty">No saved games yet.</p>
       <ul id="games"></ul>
     </section>
+    <section aria-labelledby="discover-title">
+      <h2 id="discover-title">Discover &amp; compare</h2>
+      <form id="discover-form">
+        <div class="fields">
+          <label>Preferred genre <input name="genre" maxlength="60"></label>
+          <label>Preferred language <input name="language" maxlength="60"></label>
+          <label>Preferred mode <select name="mode"><option value="">Any</option><option value="solo">Solo</option><option value="coop">Co-op</option><option value="competitive">Competitive</option></select></label>
+        </div>
+        <label><input type="checkbox" name="recommend"> Rank by these preferences</label>
+        <div class="actions">
+          <button type="submit">Save preferences</button>
+          <button type="button" class="secondary" id="clear-preferences">Clear preferences</button>
+        </div>
+      </form>
+      <p id="discover-feedback" role="status"></p>
+      <ul id="discover-results"></ul>
+      <div id="comparison" class="table-wrap" aria-live="polite"></div>
+    </section>
     <section aria-labelledby="privacy-title">
       <h2 id="privacy-title">Privacy</h2>
       <p>Your library stays in this browser. RoNova requests storage access only.</p>

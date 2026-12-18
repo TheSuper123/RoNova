@@ -1,0 +1,113 @@
+import { comparisonRows, rankGames } from './discover.js';
+
+const labels = { genre: 'genre', language: 'language', mode: 'game mode' };
+const preferenceKey = 'discover.v1';
+
+export function initDiscover(readGames) {
+  const form = document.querySelector('#discover-form');
+  const results = document.querySelector('#discover-results');
+  const comparison = document.querySelector('#comparison');
+  const feedback = document.querySelector('#discover-feedback');
+  const selected = new Set();
+  let preferences = {};
+  let enabled = false;
+
+  function cell(parent, tag, content, scope) {
+    const element = document.createElement(tag);
+    element.textContent = content;
+    if (scope) element.scope = scope;
+    parent.append(element);
+    return element;
+  }
+
+  function renderComparison() {
+    const games = readGames().filter((game) => !game.archived && selected.has(game.id));
+    comparison.replaceChildren();
+    if (games.length < 2) {
+      comparison.textContent = 'Select two to four games to compare.';
+      return;
+    }
+    const table = document.createElement('table');
+    cell(table, 'caption', 'Comparison using your Game Passport entries');
+    const header = table.createTHead().insertRow();
+    cell(header, 'th', 'Criterion', 'col');
+    for (const game of games) cell(header, 'th', game.title, 'col');
+    const body = table.createTBody();
+    for (const row of comparisonRows(games)) {
+      const line = body.insertRow();
+      cell(line, 'th', row.label, 'row');
+      for (const value of row.values) cell(line, 'td', value);
+    }
+    comparison.append(table);
+  }
+
+  function render() {
+    const games = readGames();
+    const ranked = rankGames(games, enabled ? preferences : {});
+    for (const id of selected) if (!ranked.some(({ game }) => game.id === id)) selected.delete(id);
+    results.replaceChildren();
+    for (const { game, matches } of ranked) {
+      const row = document.createElement('li');
+      const label = document.createElement('label');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = selected.has(game.id);
+      checkbox.addEventListener('change', () => {
+        if (checkbox.checked && selected.size === 4) {
+          feedback.textContent = 'Compare up to four games.';
+          checkbox.checked = false;
+          return;
+        }
+        if (checkbox.checked) selected.add(game.id);
+        else selected.delete(game.id);
+        feedback.textContent = '';
+        renderComparison();
+      });
+      label.append(checkbox, document.createTextNode(game.title));
+      row.append(label);
+      if (enabled && Object.values(preferences).some(Boolean)) {
+        cell(row, 'small', matches.length
+          ? `Matches your ${matches.map((field) => labels[field]).join(', ')} preference.`
+          : 'No matching preferences in your saved data.');
+      }
+      results.append(row);
+    }
+    if (!ranked.length) cell(results, 'li', 'Save a game in your library to get started.');
+    renderComparison();
+  }
+
+  async function save(nextEnabled, nextPreferences) {
+    try {
+      await chrome.storage.local.set({ [preferenceKey]: { enabled: nextEnabled, preferences: nextPreferences } });
+      enabled = nextEnabled;
+      preferences = nextPreferences;
+      feedback.textContent = 'Preferences saved.';
+      render();
+    } catch {
+      feedback.textContent = 'Could not save your preferences.';
+    }
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const next = Object.fromEntries(Object.keys(labels).map((field) => [field, String(data.get(field) ?? '').trim()]));
+    void save(data.has('recommend'), next);
+  });
+  document.querySelector('#clear-preferences').addEventListener('click', () => {
+    form.reset();
+    void save(false, {});
+  });
+  chrome.storage.local.get(preferenceKey).then((data) => {
+    const stored = data[preferenceKey];
+    if (stored) {
+      preferences = stored.preferences;
+      enabled = stored.enabled;
+      form.elements.recommend.checked = enabled;
+      for (const field of Object.keys(labels)) form.elements[field].value = preferences[field] ?? '';
+    }
+    render();
+  }).catch(() => { feedback.textContent = 'Could not load preferences.'; });
+
+  return render;
+}
