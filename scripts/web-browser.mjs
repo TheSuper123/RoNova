@@ -40,6 +40,12 @@ await withDemoServices(async ({ root, token, code }) => {
     const libraryDownload = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export library backup' }).click();
     assert.equal((await libraryDownload).suggestedFilename(), 'ronova-library.json');
+    await page.getByLabel('Template title').fill('Review checklist');
+    await page.getByLabel('Template text').fill('Write review notes');
+    await page.getByRole('button', { name: 'Save template' }).click();
+    await page.getByText('Templates saved to workspace.').waitFor();
+    await page.getByRole('button', { name: 'Use in note' }).click();
+    assert.match(await page.getByLabel('Private note').inputValue(), /Write review notes/);
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export account' }).click();
     assert.equal((await download).suggestedFilename(), 'ronova-account.json');

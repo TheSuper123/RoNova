@@ -16,7 +16,7 @@ export function downloadJson(filename: string, value: unknown) {
 export default function LibraryPanel({ games, busy, onSave }: {
   games: SavedGame[];
   busy: boolean;
-  onSave: (games: SavedGame[]) => Promise<void>;
+  onSave: (games: SavedGame[]) => Promise<boolean>;
 }) {
   const [query, setQuery] = useState('');
   const [message, setMessage] = useState('');

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import TemplatesPanel from './templates-panel';
 import LibraryPanel, { downloadJson } from './library-panel';
 import type { Workspace } from '../../../packages/shared/workspace';
 
@@ -54,8 +55,8 @@ export default function WorkspacePage({ mode, signInFailed }: { mode: "demo" | "
   async function perform(action: () => Promise<void>) {
     setBusy(true);
     setMessage('');
-    try { await action(); }
-    catch (error) { setMessage(error instanceof Error ? error.message : 'Request failed.'); }
+    try { await action(); return true; }
+    catch (error) { setMessage(error instanceof Error ? error.message : 'Request failed.'); return false; }
     finally { setBusy(false); }
   }
 
@@ -111,7 +112,7 @@ export default function WorkspacePage({ mode, signInFailed }: { mode: "demo" | "
       <nav aria-label="Workspace sections">
         <a href="#workspace">Workspace</a>
         <a href="#account">Account</a>
-        {plan?.pro && <a href="#history">Revision history</a>}
+        {plan?.pro && <><a href="#templates">Private templates</a><a href="#history">Revision history</a></>}
       </nav>
       {mode === "demo" && <p className="muted">Local demo · Simulated Patronite</p>}
     </aside>
@@ -135,7 +136,7 @@ export default function WorkspacePage({ mode, signInFailed }: { mode: "demo" | "
           <h2>Workspace note</h2>
           <p>Revision {current.version}</p>
           <form onSubmit={save}>
-            <label>Private note<textarea value={notes} maxLength={10000} rows={8}
+            <label>Private note<textarea id="workspace-note" value={notes} maxLength={10000} rows={8}
               onChange={(event) => setNotes(event.target.value)} /></label>
             <div className="actions">
               <button disabled={busy || notes === current.data.notes}>Save note</button>
@@ -153,6 +154,21 @@ export default function WorkspacePage({ mode, signInFailed }: { mode: "demo" | "
             setHistory([]);
             setMessage('Library saved to workspace.');
           })} />}
+        {plan.pro && <TemplatesPanel templates={current.data.templates ?? []} busy={busy} onSave={(templates) =>
+          perform(async () => {
+            show(await request<Revision>('sync', 'POST', { baseVersion: current.version,
+              data: { ...current.data, templates, notes } }));
+            setHistory([]);
+            setMessage('Templates saved to workspace.');
+          })} onUse={(body) => {
+            const next = [notes, body].filter(Boolean).join('\n\n');
+            if (next.length > 10_000) {
+              setMessage('The note would exceed its length limit.');
+              return;
+            }
+            setNotes(next);
+            document.querySelector<HTMLTextAreaElement>('#workspace-note')?.focus();
+          }} />}
         <section className="panel" id="account">
           <h2>Account</h2>
           {plan.linked ? <p>{plan.pro ? `Pro active until ${new Date(plan.validUntil!).toLocaleString()}`

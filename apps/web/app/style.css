@@ -48,3 +48,6 @@ button.danger { color: var(--danger); }
   .sidebar { border-inline-end: 0; border-block-end: 1px solid var(--border); }
   .sidebar nav { display: flex; flex-wrap: wrap; margin-block: 1rem; }
 }
+.template-list { list-style: none; padding: 0; }
+.template-list li { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between;
+  align-items: center; padding: .65rem 0; border-top: 1px solid var(--border); }

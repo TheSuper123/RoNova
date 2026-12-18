@@ -125,3 +125,8 @@
 - Dodano limitowane połączenia urządzeń oraz synchronizację biblioteki po świadomym włączeniu. Token z odrębnym zakresem nie otwiera operacji konta i nie może czytać ani pisać prywatnych notatek i szablonów workspace poza danymi gier. Użycie tokenu i zapis ponownie sprawdzają Pro, a web może unieważnić połączenia.
 - Rozszerzenie odkłada zapis po zmianach, sprawdza aktualizacje w tle i lokalnie zachowuje pracę przy braku sieci. Konflikty wymagają wyboru kopii. Build domyślny bez hosta, build synchronizacji z jednym opcjonalnym hostem i osobnym sprawdzaniem originu.
 - Przeszły 33 testy, typy API i rozszerzenia, build Next.js i WXT, kontrola manifestu sync oraz Playwright dla parowania, wysyłania, sytuacji konfliktu, pobrania i unieważnienia. Faktyczna praca service workera i uprawnienia sieciowe czekają na środowisko pozwalające zainstalować MV3.
+
+## Szablony Workspace Pro
+
+- Panel tworzy, edytuje i usuwa prywatne szablony w ramach wersjonowanego workspace. Użycie szablonu dopisuje treść do edytowanej notatki bez automatycznego zapisu. Backend sprawdza uprawnienie i wersję.
+- Build i test Chromium przeszły. Test dodatkowo zapisał szablon i użył go w notatce.
